@@ -1,0 +1,2209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="aether-snapshot" content="snapshot/manifest.json">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aether-Ball | mlb-env-bot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M2 2H28V18L15 32L2 18Z' fill='%23020100'/%3E%3Cpath d='M5 5H25V17L15 28L5 17Z' fill='%23FDFFFC'/%3E%3Cpath d='M5 5H25V10H5Z' fill='%23ED1C24'/%3E%3C/svg%3E">
+<style>
+:root{
+  --red: #ED1C24;
+  --paper: #FDFFFC;
+  --blue: #235789;
+  --yellow: #F1D302;
+  --ink: #020100;
+
+  --plane: var(--paper);
+  --surface-1: var(--paper);
+  --surface-2: var(--paper);
+  --ink-1: var(--ink);
+  --ink-2: var(--blue);
+  --ink-3: var(--blue);
+  --grid: var(--blue);
+  --axis: var(--ink);
+  --ring: var(--ink);
+  --series-1: var(--red);
+  --heat: var(--red);
+  --good: var(--blue);
+  --warning: var(--yellow);
+  --critical: var(--red);
+  --accent-cyan: var(--blue);
+
+  --display: "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --sans: "Avenir Next", "Avenir", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --serif: "Charter", "Iowan Old Style", Georgia, serif;
+  --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+a:hover{color:var(--red)}
+h1,h2,h3,h4{margin:0;font-family:var(--display);font-weight:700;text-transform:uppercase;
+  letter-spacing:.02em;line-height:1.05}
+code{font-family:var(--mono);font-size:.92em}
+::selection{background:var(--yellow);color:var(--ink)}
+
+header.top{background:var(--ink);color:var(--paper);border-bottom:6px solid var(--red)}
+.top-inner{max-width:1380px;margin:0 auto;padding:18px 28px 14px;display:flex;
+  align-items:flex-end;gap:10px 28px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;color:var(--paper);text-decoration:none}
+.brand:hover{color:var(--paper)}
+.brand svg{display:block;flex:none}
+.brand-title{font-family:var(--display);font-size:38px;line-height:.9;letter-spacing:.03em;
+  padding-top:5px}
+.brand-line{margin:0 0 3px;max-width:52ch;font-size:13px;line-height:1.4;color:var(--paper)}
+.brand-line strong{color:var(--yellow);font-weight:600}
+header.top .spacer{flex:1}
+
+.shell{max-width:1380px;margin:0 auto;padding:0 28px 80px}
+footer.site-foot{background:var(--ink);color:var(--paper);border-top:6px solid var(--red)}
+.foot-inner{max-width:1380px;margin:0 auto;padding:22px 28px 30px;display:flex;flex-wrap:wrap;
+  align-items:baseline;gap:8px 32px}
+.site-foot p{margin:0;font-size:12px;color:var(--paper)}
+.site-foot .credit{font-family:var(--display);font-size:24px;line-height:1;letter-spacing:.03em;
+  text-transform:uppercase}
+.site-foot a{color:var(--yellow)}
+.snapshot-only{display:none}
+body.snapshot .snapshot-only{display:block}
+body.snapshot #refresh{display:none}
+.sub{color:var(--blue);margin:0 0 22px;max-width:66ch}
+
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--blue);color:var(--paper);border:2px solid var(--blue);border-radius:0;
+  padding:7px 14px 4px;cursor:pointer;font-family:var(--display);font-size:16px;
+  letter-spacing:.04em;text-transform:uppercase;line-height:1.1}
+.btn:hover{background:var(--ink);border-color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.btn[aria-selected="true"]{background:var(--yellow);border-color:var(--ink);color:var(--ink)}
+.btn-quiet{background:transparent;border:1px solid var(--paper);color:var(--paper);
+  font-size:14px;padding:6px 12px 3px}
+.btn-quiet:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+
+.kpis{display:flex;flex-wrap:wrap;margin:0 0 6px;border-bottom:1px solid var(--ink)}
+.kpi{flex:1 1 0;padding:12px 20px 12px 0;margin:0 20px 0 0;border-right:1px solid var(--ink);
+  min-width:180px}
+.kpi:last-child{border-right:0;margin-right:0}
+.kpi .label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--blue)}
+.kpi .label.err{color:var(--red)}
+.kpi .value,.kpi .val{font-family:var(--display);font-size:36px;line-height:1;margin-top:6px;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .meta,.kpi .note{font-size:12px;color:var(--blue);margin-top:4px;border:0;padding:0}
+#kpis{padding-top:8px}
+.panel .kpis{margin:8px 0 14px;border-top:2px solid var(--ink)}
+.panel .kpi .value,.panel .kpi .val{font-size:28px}
+
+nav.tabs{display:flex;gap:2px;border-bottom:3px solid var(--ink);margin:14px 0 26px;
+  overflow-x:auto}
+nav.tabs button{background:none;border:0;padding:9px 13px 5px;cursor:pointer;color:var(--ink);
+  white-space:nowrap;font-family:var(--display);font-size:18px;letter-spacing:.03em;
+  text-transform:uppercase;line-height:1.1}
+nav.tabs button:hover{color:var(--blue);box-shadow:inset 0 -3px 0 var(--blue)}
+nav.tabs button[aria-selected="true"]{background:var(--yellow);color:var(--ink);box-shadow:none}
+nav.tabs button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+
+.panel{border-top:3px solid var(--ink);padding:16px 0 4px;margin:0 0 44px}
+section > .panel:first-child{border-top-width:6px;padding-top:18px}
+section > .panel:first-child > h2{font-size:30px}
+.panel > h2{font-size:23px;margin:0 0 6px}
+p + h2,table + h2{margin-top:38px}
+#td-freshness:not(:empty){margin-bottom:10px}
+.panel > .hint,p.hint{color:var(--blue);font-size:13px;margin:0 0 16px;max-width:78ch}
+p.hint.caution{color:var(--ink);background:var(--yellow);display:inline-block;padding:4px 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.err{color:var(--red);font-weight:700}
+
+.lede{margin:0 0 12px;font:16px/1.6 var(--serif);max-width:70ch;color:var(--ink)}
+.finding{border-left:4px solid var(--blue);padding:11px 0 11px 16px;margin:0}
+.finding + .finding{border-top:1px dotted var(--blue)}
+.finding-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.finding-when{font:12px var(--mono);color:var(--blue);font-variant-numeric:tabular-nums}
+.finding-where{font-weight:700}
+.finding p{margin:0;font:15px/1.55 var(--serif);color:var(--ink)}
+
+.tag{font:600 11px/1.5 var(--mono);padding:1px 7px;border:1px solid var(--ink);
+  color:var(--ink);background:var(--paper);text-transform:uppercase;letter-spacing:.04em}
+.tag.name{text-transform:none}
+.tag-up{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.tag-down{background:var(--red);border-color:var(--red);color:var(--paper)}
+.tag-even,.tag-neutral{background:var(--paper);color:var(--ink)}
+.flag{display:inline-block;margin-left:6px;font:600 11px/1.5 var(--mono);color:var(--ink);
+  background:var(--yellow);padding:0 5px;vertical-align:1px}
+
+.filters{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--blue)}
+.field select,.field input{background:var(--paper);border:1px solid var(--ink);border-radius:0;
+  padding:7px 9px;min-width:130px;color:var(--ink);font:13px var(--mono)}
+.field select:focus,.field input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.field input[type=number]{min-width:92px}
+.field.wide input{min-width:210px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--ink);
+  padding:3px 4px 3px 9px;font:12px/1.4 var(--mono)}
+.chip button{background:none;border:0;cursor:pointer;color:var(--ink);font-size:15px;
+  line-height:1;padding:0 4px}
+.chip button:hover{color:var(--red)}
+
+.tablewrap{overflow-x:auto;margin-top:14px;border-top:2px solid var(--ink);
+  border-bottom:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+table + h3,table + h4{margin-top:28px}
+.panel h3{margin-bottom:6px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px dotted var(--blue);vertical-align:middle}
+th{font-family:var(--display);font-size:15px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.03em;color:var(--ink);white-space:nowrap;background:var(--paper);
+  border-bottom:2px solid var(--ink);position:sticky;top:0;padding-top:9px}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--blue)}
+tbody tr:hover td:first-child{box-shadow:inset 4px 0 0 var(--yellow)}
+tbody tr:last-child td{border-bottom:0}
+th.num{text-align:right}
+td.num{text-align:right;font:12.5px var(--mono);font-variant-numeric:tabular-nums}
+td.key{font:12px var(--mono);color:var(--blue);white-space:nowrap;width:1%}
+td.def{color:var(--blue);max-width:44ch}
+.muted{color:var(--blue)}
+
+.status{display:inline-flex;align-items:center;gap:6px;font:12px var(--mono);white-space:nowrap}
+.dot{width:9px;height:9px;flex:none;border:1px solid var(--ink);background:var(--paper)}
+.dot.built{background:var(--blue);border-color:var(--blue)}
+.dot.pending{background:var(--paper)}
+
+.meter{height:8px;border:1px solid var(--ink);margin-top:10px;max-width:360px}
+.meter > div{height:100%;background:var(--blue)}
+
+.empty{border:2px dashed var(--ink);padding:20px 22px;margin-top:14px}
+.empty h3{font-size:19px;margin-bottom:6px}
+.empty p{margin:0 0 8px;color:var(--ink);max-width:74ch}
+.empty code{background:var(--yellow);padding:0 4px}
+.empty .cmd{display:block;margin-top:10px;padding:9px 12px;background:var(--ink);color:var(--paper);
+  font:12px/1.5 var(--mono);overflow-x:auto}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 28px;
+  margin-top:10px}
+.card{border-top:2px solid var(--ink);padding:12px 0 20px}
+.card h3{font-size:18px;margin-bottom:4px}
+.card .k{font:11px/1.4 var(--mono);color:var(--blue);margin-bottom:7px}
+.card p{margin:0 0 9px;font-size:13px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:12px}
+.card dt{color:var(--blue);white-space:nowrap}
+.card dd{margin:0}
+.card .bins{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.card .bin{font:11px/1.4 var(--mono);border:1px solid var(--ink);padding:1px 6px}
+.card .prior{border-left:4px solid var(--yellow);padding-left:10px;margin-top:10px;font-size:12.5px}
+.card .confound{border-left:4px solid var(--red);padding-left:10px;margin-top:8px;font-size:12.5px}
+#cd-context .cards{grid-template-columns:1fr;max-width:760px}
+
+.dial{display:inline-flex;align-items:center;gap:8px}
+.dial svg{flex:none;display:block}
+.dial .deg{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+.findlist{margin-top:18px;border-top:2px solid var(--ink);padding-top:12px}
+.findlist h3{font-size:16px;margin-bottom:8px}
+.findlist div{display:flex;gap:9px;padding:5px 0;font-size:12.5px;border-bottom:1px dotted var(--blue)}
+.findlist code{font:11.5px/1.5 var(--mono);color:var(--blue);white-space:nowrap}
+
+.sectionhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 4px}
+.sectionhead h3{font-size:17px}
+.sectionhead .count{font:11px/1 var(--mono);color:var(--blue)}
+.note{font-size:12.5px;color:var(--blue);margin-top:12px;padding-top:10px;
+  border-top:1px dotted var(--blue)}
+
+.pp-views{display:flex;gap:6px;margin:14px 0 6px}
+.pp-polarwrap{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
+.pp-polarwrap svg{max-width:100%;height:auto}
+.pp-polarkey{flex:1 1 260px;min-width:240px}
+.pp-svgtext{font-size:11px;fill:var(--ink);font-family:var(--mono)}
+table.pp-zonegrid{width:auto;margin:8px 0;border-collapse:collapse}
+table.pp-zonegrid td{border:1px dotted var(--blue);padding:0;width:66px;height:52px;
+  text-align:center;vertical-align:middle}
+table.pp-zonegrid td.pp-pad{border:0;background:none}
+table.pp-zonegrid td.pp-in{border:2px solid var(--ink)}
+.pp-z{display:block;font-size:10px;color:var(--ink)}
+.pp-v{display:block;font:13px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.pp-n{display:block;font-size:10px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+svg line[stroke="var(--grid)"],svg circle[stroke="var(--grid)"]{stroke-dasharray:2 3}
+
+@media (max-width:720px){
+  .top-inner,.shell{padding-left:16px;padding-right:16px}
+  .brand-title{font-size:30px}
+  .kpi{padding-right:16px;margin-right:16px}
+  .kpi .value{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#odds" aria-label="Aether-Ball, mlb-env-bot">
+      <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
+        <path d="M2 2 H28 V18 L15 32 L2 18 Z" fill="#FDFFFC"/>
+        <path d="M2 2 H28 V7 H2 Z" fill="#ED1C24"/>
+      </svg>
+      <span class="brand-title">Aether-Ball</span>
+    </a>
+    <p class="brand-line">How the air a game is played in moves the ball, and how much of that
+      the <strong>market already prices</strong>. Every season from 2015.</p>
+    <span class="spacer"></span>
+    <button class="btn btn-quiet" id="refresh">Refresh</button>
+  </div>
+</header>
+
+<div class="shell">
+
+<div class="kpis" id="kpis"></div>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="odds" aria-selected="true">Odds</button>
+  <button role="tab" data-tab="today" aria-selected="false">What to look at</button>
+  <button role="tab" data-tab="stats" aria-selected="false">Look up stats</button>
+  <button role="tab" data-tab="splits" aria-selected="false">Under conditions</button>
+  <button role="tab" data-tab="compare" aria-selected="false">Compare players</button>
+  <button role="tab" data-tab="profile" aria-selected="false">Pitch type &amp; location</button>
+  <button role="tab" data-tab="trust" aria-selected="false">Can I trust it?</button>
+  <button role="tab" data-tab="reference" aria-selected="false">Reference</button>
+</nav>
+
+<section id="tab-today" hidden>
+  <div class="panel" id="td-narrative-panel" hidden>
+    <div id="td-narrative"></div>
+  </div>
+  <div class="panel">
+    <div id="td-freshness"></div>
+    <h2>Flagged before the game</h2>
+    <div id="td-flags"></div>
+  </div>
+  <div class="panel">
+    <h2>Games that surprised the model</h2>
+    <div id="td-notable"></div>
+  </div>
+</section>
+
+<section id="tab-splits" hidden>
+  <div class="panel">
+    <h2>A statistic under a condition</h2>
+    <p class="hint snapshot-only" data-snapshot="splits"></p>
+    <div class="filters">
+      <div class="field wide">
+        <label for="sp-stat">Statistic</label>
+        <select id="sp-stat"></select>
+      </div>
+      <div class="field wide">
+        <label for="sp-cond">Condition</label>
+        <select id="sp-cond"></select>
+      </div>
+      <div class="field wide">
+        <label for="sp-bin">Show only</label>
+        <select id="sp-bin"></select>
+      </div>
+      <div class="field">
+        <label for="sp-team">Team</label>
+        <input id="sp-team" placeholder="NYY" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="sp-minpa">Min plate appearances</label>
+        <input id="sp-minpa" type="number" value="40" min="1" max="700">
+      </div>
+      <div class="field"><label>&nbsp;</label>
+        <button class="btn" id="sp-run">Show</button></div>
+    </div>
+    <div id="sp-def" class="note" hidden></div>
+    <div id="sp-result"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Players who genuinely differ</h2>
+    <div id="sp-anomaly"></div>
+  </div>
+</section>
+
+<section id="tab-compare" hidden>
+  <div class="panel">
+    <h2>Two players, side by side</h2>
+    <p class="hint snapshot-only" data-snapshot="compare"></p>
+    <div class="filters">
+      <div class="field wide">
+        <label for="cm-a">Player</label>
+        <input id="cm-a" placeholder="Arraez" autocomplete="off" list="cm-a-list">
+        <datalist id="cm-a-list"></datalist>
+      </div>
+      <div class="field wide">
+        <label for="cm-b">Compared with</label>
+        <input id="cm-b" placeholder="Hoerner" autocomplete="off" list="cm-b-list">
+        <datalist id="cm-b-list"></datalist>
+      </div>
+      <div class="field">
+        <label for="cm-dim">Broken down by</label>
+        <select id="cm-dim">
+          <option value="pitch_type">Pitch type</option>
+          <option value="zone">Zone (catcher's view)</option>
+          <option value="zone_region">Zone region</option>
+          <option value="pitcher">Pitcher</option>
+          <option value="count">Count</option>
+          <option value="opponent">Opponent</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cm-match">Restricted to</label>
+        <select id="cm-match">
+          <option value="pitcher">Shared pitchers</option>
+          <option value="team">Shared opponents</option>
+          <option value="none">Nothing (full seasons)</option>
+        </select>
+      </div>
+      <div class="field"><label>&nbsp;</label>
+        <button class="btn" id="cm-run">Compare</button></div>
+    </div>
+    <div id="cm-result"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Form over time</h2>
+    <div class="filters">
+      <div class="field">
+        <label for="cm-stat">Statistic</label>
+        <select id="cm-stat">
+          <option value="ops">OPS</option><option value="avg">Batting average</option>
+          <option value="obp">On-base percentage</option><option value="slg">Slugging</option>
+          <option value="k_rate">Strikeout rate</option><option value="bb_rate">Walk rate</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cm-window">Window (games)</label>
+        <input id="cm-window" type="number" value="20" min="5" max="80">
+      </div>
+      <div class="field"><label>&nbsp;</label>
+        <button class="btn" id="cm-chart">Plot</button></div>
+    </div>
+    <div id="cm-series"></div>
+  </div>
+</section>
+
+<section id="tab-stats" hidden>
+  <div class="panel">
+    <h2>Search the tables</h2>
+    <p class="hint snapshot-only" data-snapshot="search"></p>
+    <div class="filters">
+      <div class="field">
+        <label for="ex-table">Table</label>
+        <select id="ex-table"></select>
+      </div>
+      <div class="field">
+        <label for="ex-team">Team</label>
+        <input id="ex-team" placeholder="NYY" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="ex-season">Season</label>
+        <input id="ex-season" type="number" placeholder="2026" min="1900" max="2100">
+      </div>
+      <div class="field wide">
+        <label for="ex-q">Name contains</label>
+        <input id="ex-q" placeholder="Judge" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="ex-limit">Limit</label>
+        <input id="ex-limit" type="number" value="200" min="1" max="5000">
+      </div>
+    </div>
+
+    <div class="filters" style="margin-top:14px">
+      <div class="field">
+        <label for="ex-stat">Statistic filter</label>
+        <select id="ex-stat"></select>
+      </div>
+      <div class="field">
+        <label for="ex-min">Min</label>
+        <input id="ex-min" type="number" step="any" placeholder="0.320">
+      </div>
+      <div class="field">
+        <label for="ex-max">Max</label>
+        <input id="ex-max" type="number" step="any" placeholder="">
+      </div>
+      <button class="btn" id="ex-add">Add filter</button>
+      <button class="btn" id="ex-run">Search</button>
+    </div>
+
+    <div class="chips" id="ex-chips"></div>
+    <div id="ex-statdef" class="note" hidden></div>
+    <div id="ex-result"></div>
+  </div>
+
+  <div class="panel">
+    <h2>A statistic across one condition</h2>
+    <p class="hint snapshot-only" data-snapshot="conditional"></p>
+    <div class="filters">
+      <div class="field">
+        <label for="cd-entity">Entity</label>
+        <select id="cd-entity">
+          <option value="batter">Batter</option>
+          <option value="pitcher">Pitcher</option>
+          <option value="team">Team</option>
+        </select>
+      </div>
+      <div class="field wide">
+        <label for="cd-stat">Statistic</label>
+        <select id="cd-stat"></select>
+      </div>
+      <div class="field wide">
+        <label for="cd-cond">Condition</label>
+        <select id="cd-cond"></select>
+      </div>
+      <div class="field">
+        <label for="cd-season">Season</label>
+        <input id="cd-season" type="number" placeholder="2026" min="1900" max="2100">
+      </div>
+      <div class="field">
+        <label for="cd-team">Team</label>
+        <input id="cd-team" placeholder="NYY" autocomplete="off">
+      </div>
+      <button class="btn" id="cd-run">Show split</button>
+    </div>
+
+    <div id="cd-context"></div>
+    <div id="cd-result"></div>
+  </div>
+</section>
+
+<section id="tab-odds">
+  <div class="panel" id="odds-tests"></div>
+  <div class="panel"><h2>Games not yet played</h2><div id="odds-slate"></div></div>
+  <div class="panel"><h2>The win model</h2><div id="odds-model"></div></div>
+</section>
+
+<section id="tab-profile" hidden>
+  <div class="panel">
+    <h2>Choose a player</h2>
+    <p class="hint snapshot-only" data-snapshot="profile"></p>
+    <div class="filters">
+      <div class="field wide">
+        <label for="pp-player">Player</label>
+        <input id="pp-player" placeholder="Alvarez" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="pp-role">Role</label>
+        <select id="pp-role">
+          <option value="batter">Batter</option>
+          <option value="pitcher">Pitcher</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pp-hand">Opposing hand</label>
+        <select id="pp-hand">
+          <option value="all">Both</option>
+          <option value="R">Right</option>
+          <option value="L">Left</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pp-metric">Metric</label>
+        <select id="pp-metric">
+          <option value="xwoba">xwOBA (plate appearance)</option>
+          <option value="xwoba_contact">xwOBA on contact</option>
+          <option value="woba">wOBA</option>
+          <option value="whiff_per_swing">Whiff / swing</option>
+          <option value="swing_rate">Swing rate</option>
+          <option value="chase_rate">Chase rate</option>
+          <option value="run_value_per_100">Run value / 100</option>
+          <option value="barrel_rate">Barrel rate</option>
+          <option value="avg_exit_velocity">Exit velocity</option>
+        </select>
+      </div>
+      <div class="field"><label>&nbsp;</label>
+        <button class="btn" id="pp-run">Show</button></div>
+    </div>
+    <div id="pp-head"></div>
+  </div>
+
+  <div class="panel">
+    <h2>By pitch type</h2>
+    <div id="pp-types"></div>
+  </div>
+
+  <div class="panel">
+    <h2>By location</h2>
+    <div id="pp-bands"></div>
+    <div class="pp-views" role="tablist">
+      <button class="btn pp-view" data-view="grid" aria-selected="true">Grid</button>
+      <button class="btn pp-view" data-view="polar" aria-selected="false">Rings</button>
+    </div>
+    <div id="pp-grid"></div>
+    <div id="pp-polar" hidden></div>
+  </div>
+
+  <div class="panel">
+    <h2>Pitch type by location</h2>
+    <div id="pp-matrix"></div>
+    <span id="pp-plane" hidden></span>
+  </div>
+</section>
+
+<section id="tab-trust" hidden>
+
+
+  <div class="panel">
+    <h2>Model ladders and calibration</h2>
+    <div class="row" id="md-picker"></div>
+    <div id="md-result"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Did the pre-game flags work?</h2>
+    <div id="an-flags"></div>
+  </div>
+  <div class="panel">
+    <h2>Residuals and the false-flag budget</h2>
+    <div id="an-residuals"></div>
+  </div>
+
+  <div class="panel">
+    <h2>The season backtest</h2>
+    <div id="bt-result"></div>
+  </div>
+</section>
+
+<section id="tab-reference" hidden>
+  <div class="panel">
+    <h2>Parks</h2>
+    <div class="filters">
+      <div class="field wide">
+        <label for="pk-q">Search</label>
+        <input id="pk-q" placeholder="park, team, timezone" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="pk-sort">Sort by</label>
+        <select id="pk-sort">
+          <option value="park_id">Park</option>
+          <option value="elevation_m">Elevation</option>
+          <option value="center_field_bearing_deg">Orientation</option>
+          <option value="cf_ft">Center field distance</option>
+          <option value="capacity">Capacity</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pk-roof">Roof</label>
+        <select id="pk-roof">
+          <option value="">All</option>
+          <option value="open_air">Open air</option>
+          <option value="retractable">Retractable</option>
+          <option value="fixed_dome">Fixed dome</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="pk-result"></div>
+    <div id="pk-findings"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Statistic catalog</h2>
+    <div class="filters">
+      <div class="field wide">
+        <label for="cat-q">Search</label>
+        <input id="cat-q" placeholder="on base, wind, humidity, challenge" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="cat-kind">Show</label>
+        <select id="cat-kind">
+          <option value="both">Statistics and conditions</option>
+          <option value="stats">Statistics only</option>
+          <option value="conditions">Conditions only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cat-family">Family</label>
+        <select id="cat-family"><option value="">All</option></select>
+      </div>
+    </div>
+
+    <div id="cat-result"></div>
+  </div>
+
+
+  <div class="panel">
+    <h2>What has been built</h2>
+    <div id="pl-result"></div>
+  </div>
+
+</section>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const STATE = { catalog: null, status: null, tables: [], filters: [], sort: null, parks: null, wired: false };
+
+async function api(path, params) {
+  const url = new URL(path, location.origin);
+  for (const [k, v] of Object.entries(params || {})) {
+    if (v !== null && v !== undefined && v !== "") url.searchParams.set(k, v);
+  }
+  if (SNAPSHOT) return snapshotFetch(url);
+  const res = await fetch(url);
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.detail || `${res.status} ${res.statusText}`);
+  }
+  return res.json();
+}
+
+let SNAPSHOT = null;
+const SNAPSHOT_IGNORED = { "/api/pitch-profile": ["metric"] };
+const SNAPSHOT_MISS = "Not in this published copy. It runs live against the full store: "
+  + "clone the repository and run make dashboard.";
+
+function snapshotKey(url) {
+  const ignored = SNAPSHOT_IGNORED[url.pathname] || [];
+  const items = [...url.searchParams.entries()]
+    .filter(([k, v]) => v !== "" && !ignored.includes(k))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return url.pathname + (items.length ? "?" + items.map(([k, v]) => `${k}=${v}`).join("&") : "");
+}
+
+function flipPair(url) {
+  const u = new URL(url);
+  if (u.pathname === "/api/compare") {
+    const a = u.searchParams.get("a"), b = u.searchParams.get("b");
+    u.searchParams.set("a", b);
+    u.searchParams.set("b", a);
+    return u;
+  }
+  if (u.pathname === "/api/timeseries") {
+    const ids = (u.searchParams.get("ids") || "").split(",");
+    if (ids.length !== 2) return null;
+    u.searchParams.set("ids", ids.reverse().join(","));
+    return u;
+  }
+  return null;
+}
+
+function unflip(url, d) {
+  if (url.pathname === "/api/compare" && d.available) {
+    return { ...d, players: [...d.players].reverse(),
+      levels: d.levels.map(l => ({ ...l, a: l.b, b: l.a })) };
+  }
+  if (url.pathname === "/api/timeseries" && Array.isArray(d.series)) {
+    const order = url.searchParams.get("ids").split(",").map(Number);
+    return { ...d, series: [...d.series]
+      .sort((x, y) => order.indexOf(x.batter_id) - order.indexOf(y.batter_id)) };
+  }
+  return d;
+}
+
+const fold = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function snapshotPlayers(params) {
+  const q = fold(params.get("q") || "");
+  const pool = (SNAPSHOT.players || {})[params.get("role") || "compare"] || [];
+  return { players: pool.filter(p => fold(p.player_name).includes(q)).slice(0, 25) };
+}
+
+async function snapshotFetch(url) {
+  if (url.pathname === "/api/players") return snapshotPlayers(url.searchParams);
+  let file = SNAPSHOT.files[snapshotKey(url)];
+  let flipped = false;
+  if (!file) {
+    const other = flipPair(url);
+    file = other ? SNAPSHOT.files[snapshotKey(other)] : null;
+    flipped = Boolean(file);
+  }
+  if (!file) throw new Error(SNAPSHOT_MISS);
+  const res = await fetch(`snapshot/${file}`);
+  if (!res.ok) throw new Error(SNAPSHOT_MISS);
+  const data = await res.json();
+  return flipped ? unflip(url, data) : data;
+}
+
+async function loadSnapshot() {
+  const meta = document.querySelector('meta[name="aether-snapshot"]');
+  if (!meta) return;
+  const res = await fetch(meta.content);
+  if (!res.ok) throw new Error("The published snapshot could not be loaded.");
+  SNAPSHOT = await res.json();
+  document.body.classList.add("snapshot");
+  const n = SNAPSHOT.counts || {};
+  const built = new Date(SNAPSHOT.generated_at).toLocaleDateString(undefined,
+    { day: "numeric", month: "long", year: "numeric" });
+  const local = "runs on the full store: clone the repository and run <code>make dashboard</code>.";
+  const hints = {
+    compare: `This published copy holds every pairing among ${n.compare} hitters, the busiest
+      of ${SNAPSHOT.season} plus the opening pair, by pitch type over the pitchers both faced.
+      The opening pair has every breakdown. Any other pair or breakdown ${local}`,
+    profile: `Profiles here cover the ${n.batter} batters and ${n.pitcher} pitchers who saw or
+      threw at least ${Number(SNAPSHOT.profile_min_pitches).toLocaleString()} pitches in
+      ${SNAPSHOT.season}, against both hands. Any other player, or one hand alone, ${local}`,
+    search: `The published copy shows the opening table. Searching and filtering ${local}`,
+    conditional: `The published copy shows the opening view. Any other choice ${local}`,
+    splits: `Every statistic under every condition is here at the default filters. A team, a
+      single bin or another plate-appearance floor ${local}`,
+  };
+  $$("[data-snapshot]").forEach(el => { el.innerHTML = hints[el.dataset.snapshot] || ""; });
+  $("#foot-snapshot").innerHTML = `A published snapshot, built ${esc(built)}.
+    <a href="https://github.com/jimmyghoyal-spec/aether-ball">Source on GitHub</a>.`;
+}
+
+function fmtBytes(n) {
+  if (!n) return "0 B";
+  const u = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(n) / Math.log(1024)), u.length - 1);
+  return `${(n / 1024 ** i).toFixed(i ? 1 : 0)} ${u[i]}`;
+}
+const IDENTITY_COL = /(^|_)(pk|id|season|year|index|number|zone)$/;
+function fmtCell(col, v) {
+  if (v === null || v === undefined || v === "") return '<span class="muted">—</span>';
+  if (typeof v === "number" && IDENTITY_COL.test(col)) return String(v);
+  return fmtNum(v);
+}
+function fmtNum(v) {
+  if (v === null || v === undefined || v === "") return '<span class="muted">—</span>';
+  if (typeof v !== "number") return esc(v);
+  if (Number.isInteger(v)) return v.toLocaleString();
+  return Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(2);
+}
+const isNum = v => typeof v === "number";
+
+function renderKpis() {
+  const o = STATE.overview, s = STATE.status;
+  const h = (o && o.headline) || {};
+  const sep = (o && o.flags && o.flags.separation) || {};
+  const bt = (o && o.trust && o.trust.backtest) || null;
+
+  if (h.games_scored == null) {
+    const pct = s.tables_expected ? Math.round(100 * s.tables_built / s.tables_expected) : 0;
+    $("#kpis").innerHTML = `
+      <div class="kpi"><div class="label">Feature tables built</div>
+        <div class="value">${s.tables_built} of ${s.tables_expected}</div>
+        <div class="meter"><div style="width:${pct}%"></div></div></div>`;
+    return;
+  }
+
+  const signed = (v, fmt) => `${v >= 0 ? "+" : ""}${fmt(v)}`;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><div class="label">Games scored</div>
+      <div class="value">${Number(h.games_scored).toLocaleString()}</div>
+      <div class="meta">${Math.round(h.home_runs_observed).toLocaleString()} home runs hit,
+        ${Math.round(h.home_runs_expected).toLocaleString()} expected</div></div>
+    <div class="kpi"><div class="label">Home runs put down to the air</div>
+      <div class="value">${signed(h.attributed_to_conditions, v => Math.round(v).toLocaleString())}</div>
+      <div class="meta">against neutral air, same balls</div></div>
+    <div class="kpi"><div class="label">Games that surprised the model</div>
+      <div class="value">${Number(h.flagged).toLocaleString()}</div>
+      <div class="meta">about ${Math.round(h.expected_false_flags)} expected by chance</div></div>
+    ${sep.z != null ? `
+    <div class="kpi"><div class="label">Pre-game flags, carries minus holds up</div>
+      <div class="value">${signed(sep.difference_home_runs_per_game, v => v.toFixed(2))}</div>
+      <div class="meta">home runs per game, z ${sep.z.toFixed(1)}</div></div>` : ""}
+    ${bt && bt.models_beat_park ? `
+    <div class="kpi"><div class="label">Backtest, models against park</div>
+      <div class="value">z ${bt.models_beat_park.z.toFixed(1)}</div>
+      <div class="meta">home runs per game, mean absolute error</div></div>` : ""}`;
+}
+
+function emptyState(r, extra) {
+  const cmd = r.source_table === "game_conditions"
+    ? "envbot ingest weather --season 2026"
+    : "envbot features build";
+  return `<div class="empty">
+    <h3>Not built yet</h3>
+    <p>${esc(r.message)}</p>
+    ${extra ? `<p>${extra}</p>` : ""}
+    <code class="cmd">$ ${esc(cmd)}</code>
+  </div>`;
+}
+
+function resultTable(r, opts = {}) {
+  const labelOf = c => (r.column_labels && r.column_labels[c]) || c;
+  if (r.state === "absent") return emptyState(r, opts.extra);
+  if (r.state === "empty" || !r.rows.length) {
+    return `<div class="empty"><h3>No rows</h3><p>${esc(r.message || "Nothing matches these filters.")}</p></div>`;
+  }
+  const cols = r.columns;
+  const head = cols.map(c => {
+    const active = STATE.sort && STATE.sort.col === c;
+    const arrow = active ? (STATE.sort.desc ? " ↓" : " ↑") : "";
+    return `<th class="sortable" data-col="${esc(c)}" title="${esc(c)}">${esc(labelOf(c))}${arrow}</th>`;
+  }).join("");
+  const body = r.rows.map(row => "<tr>" + cols.map(c => {
+    const v = row[c];
+    if (c === "small_sample") {
+      return v ? `<td><span class="status"><span class="dot" style="background:var(--warning)"></span>small n</span></td>`
+               : `<td class="muted">—</td>`;
+    }
+    return isNum(v) ? `<td class="num">${fmtCell(c, v)}</td>` : `<td>${esc(v ?? "")}</td>`;
+  }).join("") + "</tr>").join("");
+  const shown = r.rows.length, total = r.total;
+  return `<div class="tablewrap"><table><thead><tr>${head}</tr></thead>
+    <tbody>${body}</tbody></table></div>
+    <div class="note">Showing ${shown.toLocaleString()} of ${total.toLocaleString()} matching rows
+    from <code>${esc(r.source_table)}</code>.</div>`;
+}
+
+function initExplore() {
+  const tsel = $("#ex-table");
+  tsel.innerHTML = STATE.tables.map(t =>
+    `<option value="${esc(t.layer)}:${esc(t.name)}">${esc(t.layer)} · ${esc(t.name)} — ${esc(t.grain)}</option>`).join("");
+  const preferred = [
+    ["gold", "batter_season"], ["gold", "batter_game"], ["silver", "games"],
+  ];
+  for (const [layer, name] of preferred) {
+    if (STATE.tables.some(t => t.layer === layer && t.name === name)) {
+      tsel.value = `${layer}:${name}`;
+      break;
+    }
+  }
+
+  const ssel = $("#ex-stat");
+  ssel.innerHTML = STATE.catalog.stats.filter(s => s.splittable).map(s =>
+    `<option value="${esc(s.key)}">${esc(s.name)} (${esc(s.key)})</option>`).join("");
+
+  ssel.addEventListener("change", showStatDef);
+  showStatDef();
+
+  $("#ex-add").addEventListener("click", () => {
+    const key = ssel.value;
+    const min = $("#ex-min").value, max = $("#ex-max").value;
+    if (min === "" && max === "") return;
+    STATE.filters = STATE.filters.filter(f => f.key !== key);
+    STATE.filters.push({ key, min: min === "" ? null : +min, max: max === "" ? null : +max });
+    $("#ex-min").value = ""; $("#ex-max").value = "";
+    renderChips();
+  });
+  $("#ex-run").addEventListener("click", runExplore);
+  $("#ex-q").addEventListener("keydown", e => { if (e.key === "Enter") runExplore(); });
+  $("#ex-team").addEventListener("keydown", e => { if (e.key === "Enter") runExplore(); });
+  renderChips();
+  runExplore();
+}
+
+function showStatDef() {
+  const s = STATE.catalog.stats.find(x => x.key === $("#ex-stat").value);
+  const el = $("#ex-statdef");
+  if (!s) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<strong>${esc(s.name)}</strong> · ${esc(s.definition)}
+    <span class="muted">Available ${esc(s.phase)}. Small-sample below n=${s.min_denominator}.</span>
+    ${s.notes ? `<br><span class="muted">${esc(s.notes)}</span>` : ""}`;
+}
+
+function renderChips() {
+  $("#ex-chips").innerHTML = STATE.filters.map((f, i) => {
+    const lo = f.min === null ? "" : `≥ ${f.min}`;
+    const hi = f.max === null ? "" : `≤ ${f.max}`;
+    return `<span class="chip">${esc(f.key)} ${lo}${lo && hi ? " and " : ""}${hi}
+      <button data-i="${i}" title="Remove">×</button></span>`;
+  }).join("");
+  $$("#ex-chips button").forEach(b => b.addEventListener("click", () => {
+    STATE.filters.splice(+b.dataset.i, 1); renderChips();
+  }));
+}
+
+function filterSpec() {
+  return STATE.filters.flatMap(f => [
+    f.min !== null ? `${f.key}>=${f.min}` : null,
+    f.max !== null ? `${f.key}<=${f.max}` : null,
+  ].filter(Boolean)).join(";");
+}
+
+async function runExplore() {
+  const box = $("#ex-result");
+  box.innerHTML = `<div class="note muted">Loading…</div>`;
+  try {
+    const [layer, table] = $("#ex-table").value.split(":");
+    const r = await api("/api/search", {
+      table, layer,
+      team: $("#ex-team").value.trim(),
+      season: $("#ex-season").value,
+      q: $("#ex-q").value.trim(),
+      filters: filterSpec(),
+      sort_by: STATE.sort ? STATE.sort.col : "",
+      desc: STATE.sort ? STATE.sort.desc : true,
+      limit: $("#ex-limit").value || 200,
+    });
+    box.innerHTML = resultTable(r);
+    $$("#ex-result th.sortable").forEach(th => th.addEventListener("click", () => {
+      const col = th.dataset.col;
+      STATE.sort = STATE.sort && STATE.sort.col === col
+        ? { col, desc: !STATE.sort.desc } : { col, desc: true };
+      runExplore();
+    }));
+  } catch (e) {
+    box.innerHTML = `<div class="note err">${esc(e.message)}</div>`;
+  }
+}
+
+function initConditions() {
+  $("#cd-stat").innerHTML = STATE.catalog.stats.filter(s => s.splittable).map(s =>
+    `<option value="${esc(s.key)}">${esc(s.name)} (${esc(s.key)})</option>`).join("");
+  $("#cd-cond").innerHTML = STATE.catalog.conditions.map(c =>
+    `<option value="${esc(c.key)}">${esc(c.name)} (${esc(c.key)})</option>`).join("");
+  $("#cd-stat").addEventListener("change", renderCondContext);
+  $("#cd-cond").addEventListener("change", renderCondContext);
+  $("#cd-run").addEventListener("click", runConditional);
+  renderCondContext();
+  runConditional();
+}
+
+function policyFor(statKey, condKey) {
+  const stat = STATE.catalog.stats.find(s => s.key === statKey);
+  if (!stat) return null;
+  return STATE.catalog.policies.find(p =>
+    p.stat_families.includes(stat.family) && p.condition_keys.includes(condKey)) || null;
+}
+
+function renderCondContext() {
+  const s = STATE.catalog.stats.find(x => x.key === $("#cd-stat").value);
+  const c = STATE.catalog.conditions.find(x => x.key === $("#cd-cond").value);
+  if (!s || !c) return;
+  const p = policyFor(s.key, c.key);
+  const bins = c.bins.length
+    ? c.bins.map(b => `<span class="bin">${esc(b.label)}</span>`).join("")
+    : `<span class="bin">continuous — used as a covariate, not a split</span>`;
+  $("#cd-context").innerHTML = `<div class="cards"><div class="card">
+      <h3>${esc(s.name)} under ${esc(c.name)}</h3>
+      <div class="k">${esc(s.key)} × ${esc(c.key)}</div>
+      <dl>
+        <dt>Baseline</dt><dd>${p ? `<code>${esc(p.baseline)}</code>` : `<span class="muted">no policy pairs these two — this cell is outside the multiple-comparison budget</span>`}</dd>
+        <dt>Minimum n</dt><dd>${p ? p.min_denominator : s.min_denominator}</dd>
+        <dt>Available</dt><dd>${esc(s.phase)} and ${esc(c.phase)}</dd>
+        <dt>When missing</dt><dd>${esc(c.null_policy)}</dd>
+      </dl>
+      <div class="bins">${bins}</div>
+      ${c.hypothesis ? `<div class="prior"><strong>Hypothesis</strong> ${esc(c.hypothesis)}</div>` : ""}
+      ${c.confounds.length ? `<div class="confound"><strong>Confounds</strong> ${esc(c.confounds.join("; "))}</div>` : ""}
+    </div></div>`;
+}
+
+async function runConditional() {
+  const box = $("#cd-result");
+  box.innerHTML = `<div class="note muted">Loading…</div>`;
+  try {
+    const r = await api("/api/conditional", {
+      stat: $("#cd-stat").value,
+      condition: $("#cd-cond").value,
+      entity: $("#cd-entity").value,
+      season: $("#cd-season").value,
+      team: $("#cd-team").value.trim(),
+    });
+    box.innerHTML = resultTable(r);
+  } catch (e) {
+    box.innerHTML = `<div class="note err">${esc(e.message)}</div>`;
+  }
+}
+
+function initCatalog() {
+  const fams = [...STATE.catalog.stat_families, ...STATE.catalog.condition_families];
+  $("#cat-family").innerHTML = `<option value="">All families</option>` +
+    fams.map(f => `<option value="${esc(f)}">${esc(f.replace(/_/g, " "))}</option>`).join("");
+  ["#cat-q", "#cat-kind", "#cat-family"].forEach(sel =>
+    $(sel).addEventListener("input", renderCatalog));
+  renderCatalog();
+}
+
+function renderCatalog() {
+  const q = $("#cat-q").value.trim().toLowerCase();
+  const kind = $("#cat-kind").value;
+  const fam = $("#cat-family").value;
+  const hit = t => !q || t.toLowerCase().includes(q);
+
+  const stats = kind === "conditions" ? [] : STATE.catalog.stats.filter(s =>
+    (!fam || s.family === fam) &&
+    (hit(s.key) || hit(s.name) || hit(s.definition) || hit(s.family) || hit(s.notes)));
+  const conds = kind === "stats" ? [] : STATE.catalog.conditions.filter(c =>
+    (!fam || c.family === fam) &&
+    (hit(c.key) || hit(c.name) || hit(c.definition) || hit(c.family) || hit(c.hypothesis)));
+
+  let html = "";
+
+  if (stats.length) {
+    html += `<div class="sectionhead"><h3>Statistics</h3><span class="count">${stats.length}</span></div>
+      <div class="tablewrap"><table><thead><tr>
+        <th>Key</th><th>Name</th><th>Entity</th><th>Unit</th><th>Source</th>
+        <th>Phase</th><th>Split</th><th>Min n</th><th>Definition</th></tr></thead><tbody>` +
+      stats.map(s => `<tr>
+        <td class="key">${esc(s.key)}</td>
+        <td>${esc(s.name)}</td>
+        <td class="muted">${esc(s.entity)}</td>
+        <td class="muted">${esc(s.unit)}</td>
+        <td class="muted">${esc(s.source)}</td>
+        <td class="muted">${esc(s.phase)}</td>
+        <td>${s.splittable ? "yes" : '<span class="muted">no</span>'}</td>
+        <td class="num">${s.splittable ? s.min_denominator : '<span class="muted">—</span>'}</td>
+        <td class="def">${esc(s.definition)}${s.notes ? `<br><span class="muted">${esc(s.notes)}</span>` : ""}</td>
+      </tr>`).join("") + `</tbody></table></div>`;
+  }
+
+  if (conds.length) {
+    html += `<div class="sectionhead"><h3>Conditions</h3><span class="count">${conds.length}</span></div>
+      <div class="cards">` + conds.map(c => `<div class="card">
+        <h3>${esc(c.name)}</h3>
+        <div class="k">${esc(c.key)}</div>
+        <p>${esc(c.definition)}</p>
+        <dl>
+          <dt>Family</dt><dd>${esc(c.family.replace(/_/g, " "))}</dd>
+          <dt>Source</dt><dd>${esc(c.source)}</dd>
+          <dt>Available</dt><dd>${esc(c.phase)}</dd>
+          <dt>When missing</dt><dd>${esc(c.null_policy)}</dd>
+        </dl>
+        ${c.bins.length ? `<div class="bins">${c.bins.map(b =>
+          `<span class="bin">${esc(b.label)}</span>`).join("")}</div>`
+          : `<div class="bins"><span class="bin">continuous</span></div>`}
+        ${c.hypothesis ? `<div class="prior"><strong>Prior</strong> ${esc(c.hypothesis)}</div>` : ""}
+        ${c.confounds.length ? `<div class="confound"><strong>Confounds</strong> ${esc(c.confounds.join("; "))}</div>` : ""}
+      </div>`).join("") + `</div>`;
+  }
+
+  if (!stats.length && !conds.length) {
+    html = `<div class="empty"><h3>Nothing matches</h3>
+      <p>No statistic or condition matches that search.</p></div>`;
+  }
+
+  $("#cat-result").innerHTML = html;
+}
+
+function dial(deg) {
+  if (deg === null || deg === undefined)
+    return '<span class="muted">—</span>';
+  const r = 9, cx = 11, cy = 11;
+  const rad = (deg - 90) * Math.PI / 180;
+  const x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad);
+  return `<span class="dial">
+    <svg width="22" height="22" viewBox="0 0 22 22" role="img"
+         aria-label="center field at ${deg} degrees">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--grid)" stroke-width="1"></circle>
+      <line x1="${cx}" y1="${cy}" x2="${x.toFixed(2)}" y2="${y.toFixed(2)}"
+            stroke="var(--series-1)" stroke-width="2" stroke-linecap="round"></line>
+      <circle cx="${cx}" cy="1.5" r="1" fill="var(--ink-3)"></circle>
+    </svg>
+    <span class="deg">${deg.toFixed(0)}°</span></span>`;
+}
+
+function initParks() {
+  ["#pk-q", "#pk-sort", "#pk-roof"].forEach(sel =>
+    $(sel).addEventListener("input", renderParks));
+  renderParks();
+}
+
+function renderParks() {
+  const box = $("#pk-result"), find = $("#pk-findings");
+  const data = STATE.parks;
+  if (!data || data.state !== "ready") {
+    box.innerHTML = `<div class="empty"><h3>No stadium table</h3>
+      <p>${esc((data && data.message) || "The reference table has not been built.")}</p>
+      <code class="cmd">$ envbot reference build --write</code></div>`;
+    find.innerHTML = "";
+    return;
+  }
+
+  const q = $("#pk-q").value.trim().toLowerCase();
+  const roof = $("#pk-roof").value;
+  const key = $("#pk-sort").value;
+
+  let rows = data.parks.filter(p =>
+    (!roof || p.roof_type === roof) &&
+    (!q || [p.park_id, p.name, p.team_abbr, p.timezone].join(" ").toLowerCase().includes(q)));
+
+  rows = rows.slice().sort((a, b) => {
+    if (key === "park_id") return a.park_id.localeCompare(b.park_id);
+    const av = a[key], bv = b[key];
+    if (av === null || av === undefined) return 1;
+    if (bv === null || bv === undefined) return -1;
+    return bv - av;
+  });
+
+  const num = v => v === null || v === undefined
+    ? '<span class="muted">—</span>' : fmtNum(v);
+  const metres = v => v === null || v === undefined
+    ? '<span class="muted">—</span>' : Math.round(v).toLocaleString();
+
+  box.innerHTML = `<div class="tablewrap"><table><thead><tr>
+      <th>Park</th><th>Team</th><th>Role</th><th>Orientation</th><th>Elev m</th>
+      <th>Roof</th><th>Surface</th><th>LF</th><th>LCF</th><th>CF</th>
+      <th>RCF</th><th>RF</th><th>Capacity</th><th>Timezone</th>
+    </tr></thead><tbody>` +
+    rows.map(p => `<tr>
+      <td class="key">${esc(p.park_id)}</td>
+      <td>${esc(p.team_abbr || "—")}</td>
+      <td class="muted">${p.venue_role === "neutral_site"
+        ? `neutral · ${p.games_hosted || 0}g` : "home"}</td>
+      <td>${dial(p.center_field_bearing_deg)}${
+        p.disputed.includes("center_field_bearing_deg") ? '<span class="flag">disputed</span>' : ""}</td>
+      <td class="num">${metres(p.elevation_m)}</td>
+      <td class="muted">${esc((p.roof_type || "—").replace(/_/g, " "))}</td>
+      <td class="muted">${esc(p.surface || "—")}</td>
+      <td class="num">${num(p.lf_line_ft)}</td>
+      <td class="num">${num(p.lf_power_alley_ft)}</td>
+      <td class="num">${num(p.cf_ft)}</td>
+      <td class="num">${num(p.rf_power_alley_ft)}</td>
+      <td class="num">${num(p.rf_line_ft)}</td>
+      <td class="num">${num(p.capacity)}</td>
+      <td class="muted">${esc(p.timezone || "—")}</td>
+    </tr>`).join("") + `</tbody></table></div>
+    <div class="note">Showing ${rows.length} of ${data.parks.length} parks.</div>`;
+
+  const warns = data.findings.filter(f => f.level !== "error");
+  const errs = data.findings.filter(f => f.level === "error");
+  find.innerHTML = !data.findings.length ? "" : `<div class="findlist">
+    <h3>${errs.length} errors · ${warns.length} known gaps</h3>` +
+    data.findings.map(f => `<div>
+      <span class="status"><span class="dot" style="background:var(--${
+        f.level === "error" ? "critical" : "warning"})"></span></span>
+      <code>${esc(f.park_id || "table")} · ${esc(f.field)}</code>
+      <span>${esc(f.message)}</span></div>`).join("") + `</div>`;
+}
+
+function renderPipeline() {
+  const st = STATE.status;
+  const tag = (rows, layer) => rows.map(r => ({ ...r, layer: r.layer || layer }));
+  const rows = [
+    ...tag(st.reference, "reference"),
+    ...tag(st.bronze || [], "bronze"),
+    ...tag(st.silver || [], "silver"),
+    ...tag(st.gold, "gold"),
+  ];
+  $("#pl-result").innerHTML = `<div class="tablewrap"><table><thead><tr>
+      <th>Layer</th><th>Table</th><th>Status</th><th>Rows</th><th>Size</th><th>Built by</th>
+      <th>Grain</th><th>Purpose</th></tr></thead><tbody>` +
+    rows.map(t => `<tr>
+      <td class="muted">${esc(t.layer)}</td>
+      <td class="key">${esc(t.name)}${t.conditional ? ' <span class="muted">(split)</span>' : ""}</td>
+      <td><span class="status"><span class="dot ${t.exists ? "built" : "pending"}"></span>
+        ${t.exists ? "built" : "not built"}</span></td>
+      <td class="num">${t.rows === null || t.rows === undefined ? '<span class="muted">—</span>' : t.rows.toLocaleString()}</td>
+      <td class="num">${t.bytes ? fmtBytes(t.bytes) : '<span class="muted">—</span>'}</td>
+      <td class="muted">${esc(t.phase)}</td>
+      <td class="muted">${esc(t.grain)}</td>
+      <td class="def">${esc(t.description)}</td>
+    </tr>`).join("") + `</tbody></table></div>`;
+}
+
+function renderModelPicker() {
+  const models = (STATE.models && STATE.models.models) || [];
+  $("#md-picker").innerHTML = models.map(m => {
+    const on = m.name === STATE.modelName;
+    const state = m.manifest.trained ? "" : " (not trained)";
+    return `<button class="btn" data-model="${esc(m.name)}"
+      aria-selected="${on}">
+      ${esc(m.name)}${state}</button>`;
+  }).join("");
+  $$("#md-picker button").forEach(b => b.addEventListener("click", () => {
+    STATE.modelName = b.dataset.model;
+    renderModelPicker(); renderModel();
+  }));
+}
+
+function renderModel() {
+  const entry = ((STATE.models && STATE.models.models) || [])
+    .find(x => x.name === STATE.modelName);
+  const m = entry && entry.manifest;
+  const host = $("#md-result");
+  if (!m) { host.innerHTML = `<p class="note">Could not read the model manifest.</p>`; return; }
+  if (!m.trained) {
+    host.innerHTML = `<div class="kpi"><div class="label">Not trained</div>
+      <div class="note">${esc(m.detail)} Build it with <code>${esc(m.command)}</code>
+      (${esc(m.phase)}).</div></div>`;
+    return;
+  }
+
+  const pooled = m.specifications || {};
+  const contested = (m.contested && m.contested.specifications) || {};
+  const deployed = m.deployed_specification;
+
+  const ladder = Object.keys(pooled).map(name => {
+    const p = pooled[name], c = contested[name] || {};
+    const mark = name === deployed ? ' <span class="note">(deployed)</span>' : "";
+    return `<tr><td>${esc(name)}${mark}</td>
+      <td class="num">${p.features.length}</td>
+      <td class="num">${p.log_loss.toFixed(5)}</td>
+      <td class="num">${p.auc.toFixed(4)}</td>
+      <td class="num">${c.log_loss != null ? c.log_loss.toFixed(5) : "&mdash;"}</td>
+      <td class="num">${c.auc != null ? c.auc.toFixed(4) : "&mdash;"}</td></tr>`;
+  }).join("");
+
+  const deltas = Object.entries((m.contested && m.contested.deltas) || {}).map(
+    ([k, d]) => `<tr><td>${esc(k.replace(/_/g, " "))}</td>
+      <td class="num">${d.log_loss_improvement >= 0 ? "+" : ""}${d.log_loss_improvement.toFixed(5)}</td>
+      <td class="num">${d.auc_improvement >= 0 ? "+" : ""}${d.auc_improvement.toFixed(5)}</td></tr>`
+  ).join("");
+
+  const bands = (m.calibration_bands || []).map(b =>
+    `<tr><td>${esc(b.band)}</td><td class="num">${b.n.toLocaleString()}</td>
+     <td class="num">${b.mean_predicted.toFixed(5)}</td>
+     <td class="num">${b.observed_rate.toFixed(5)}</td>
+     <td class="num">${b.gap >= 0 ? "+" : ""}${b.gap.toFixed(5)}</td></tr>`).join("");
+
+  const folds = (m.validation.folds || []).map(f =>
+    `<tr><td class="num">${f.fold}</td><td>${esc(f.train_end)}</td>
+     <td>${esc(f.valid_start)} to ${esc(f.valid_end)}</td>
+     <td class="num">${f.valid_rows.toLocaleString()}</td>
+     <td class="num">${f.log_loss.toFixed(5)}</td></tr>`).join("");
+
+  const mono = Object.entries(m.monotonic_constraints || {}).map(
+    ([f, d]) => `${esc(f)} ${d === 1 ? "non-decreasing" : "non-increasing"}`
+  ).join(", ");
+
+  host.innerHTML = `
+    <p class="hint">${esc(m.description || "")} Target <code>${esc(m.target || "")}</code>
+    on <code>gold.${esc(entry.source_table)}</code>${entry.row_filter
+      ? ` where <code>${esc(entry.row_filter)}</code>` : ""}.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Rows</div>
+        <div class="val">${m.rows.toLocaleString()}</div>
+        <div class="note">${(m.positives || 0).toLocaleString()} positive, ${(m.base_rate * 100).toFixed(2)}%</div></div>
+      <div class="kpi"><div class="label">Dates</div>
+        <div class="val">${esc(m.date_range.start)}</div>
+        <div class="note">through ${esc(m.date_range.end)}</div></div>
+      <div class="kpi"><div class="label">Validation</div>
+        <div class="val">${m.validation.n_folds} folds</div>
+        <div class="note">${esc(m.validation.scheme)}</div></div>
+      <div class="kpi"><div class="label">Commit</div>
+        <div class="val">${m.git_sha ? esc(m.git_sha.slice(0, 10)) : "unknown"}</div>
+        <div class="note">${m.git_dirty ? "working tree dirty" : "clean tree"}</div></div>
+    </div>
+
+    <h3>The ladder, simplest model first</h3>
+    <table><thead><tr><th>specification</th><th class="num">features</th>
+      <th class="num">log loss</th><th class="num">AUC</th>
+      <th class="num">log loss (contested)</th><th class="num">AUC (contested)</th></tr></thead>
+      <tbody>${ladder}</tbody></table>
+
+    <h3>What each step adds, on contested balls</h3>
+    <table><thead><tr><th>comparison</th><th class="num">log loss</th>
+      <th class="num">AUC</th></tr></thead><tbody>${deltas}</tbody></table>
+
+    <h3>Calibration by band</h3>
+    <table><thead><tr><th>band</th><th class="num">n</th><th class="num">predicted</th>
+      <th class="num">observed</th><th class="num">gap</th></tr></thead>
+      <tbody>${bands}</tbody></table>
+
+    <h3>Walk-forward folds</h3>
+    <table><thead><tr><th class="num">#</th><th>train through</th><th>predicts</th>
+      <th class="num">rows</th><th class="num">log loss</th></tr></thead>
+      <tbody>${folds}</tbody></table>`;
+}
+
+function renderAnomaly() {
+  const a = STATE.anomaly;
+  const flagHost = $("#an-flags"), resHost = $("#an-residuals");
+  if (!a) { flagHost.innerHTML = `<p class="note">Could not reach the anomaly API.</p>`; return; }
+
+  const f = a.flags;
+  if (!f || !f.available) {
+    flagHost.innerHTML = `<div class="kpi"><div class="label">Not available</div>
+      <div class="note">${esc((f && f.detail) || "")} Run <code>${esc((f && f.command) || "")}</code>.</div></div>`;
+  } else {
+    const s = f.separation || {};
+    const sep = (s.z != null) ? `
+      <div class="kpis">
+        <div class="kpi"><div class="label">Flagged &ldquo;carries&rdquo;</div>
+          <div class="val">${s.high_home_runs_vs_park >= 0 ? "+" : ""}${s.high_home_runs_vs_park.toFixed(2)}</div>
+          <div class="note">home runs vs park mean, ${s.high_flag_games.toFixed(0)} games</div></div>
+        <div class="kpi"><div class="label">Flagged &ldquo;holds up&rdquo;</div>
+          <div class="val">${s.low_home_runs_vs_park >= 0 ? "+" : ""}${s.low_home_runs_vs_park.toFixed(2)}</div>
+          <div class="note">home runs vs park mean, ${s.low_flag_games.toFixed(0)} games</div></div>
+        <div class="kpi"><div class="label">Separation</div>
+          <div class="val">z ${s.z.toFixed(2)}</div>
+          <div class="note">${s.difference_home_runs_per_game >= 0 ? "+" : ""}${s.difference_home_runs_per_game.toFixed(2)} home runs per game, from forecast alone</div></div>
+      </div>` : "";
+    const rows = (f.recent || []).map(r => `<tr>
+      <td>${esc(r.official_date)}</td><td>${esc(r.park_id)}</td>
+      <td class="num">${Number(r.forecast_carry_index).toFixed(1)}</td>
+      <td class="num">${(Number(r.park_percentile) * 100).toFixed(0)}%</td>
+      <td>${esc(r.direction)}</td>
+      <td>${r.conditional_on_roof ? "conditional on roof" : ""}</td></tr>`).join("");
+    flagHost.innerHTML = `<p class="note">${esc(f.summary)}</p>${sep}
+      <table><thead><tr><th>date</th><th>park</th><th class="num">forecast carry</th>
+      <th class="num">park pctile</th><th>direction</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  }
+
+  const r = a.residuals;
+  if (!r || !r.available) {
+    resHost.innerHTML = `<div class="kpi"><div class="label">Not available</div>
+      <div class="note">${esc((r && r.detail) || "")} Run <code>${esc((r && r.command) || "")}</code>.</div></div>`;
+    return;
+  }
+  const at = r.attribution, cal = r.calibration;
+  const flagged = (r.flagged || []).map(g => `<tr>
+    <td>${esc(g.official_date)}</td><td class="num">${g.batted_balls}</td>
+    <td class="num">${g.actual}</td><td class="num">${Number(g.expected).toFixed(2)}</td>
+    <td class="num">${Number(g.environment) >= 0 ? "+" : ""}${Number(g.environment).toFixed(2)}</td>
+    <td class="num">${Number(g.residual) >= 0 ? "+" : ""}${Number(g.residual).toFixed(2)}</td>
+    <td class="num">${Number(g.z).toFixed(2)}</td>
+    <td>${Number(g.variance_concentration) > 0.5 ? "one ball" : ""}</td></tr>`).join("");
+
+  resHost.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">Attributed to conditions</div>
+        <div class="val">${at.attributed_to_conditions >= 0 ? "+" : ""}${at.attributed_to_conditions.toFixed(0)}</div>
+        <div class="note">home runs, against ${at.expected_at_neutral_air.toFixed(0)} at neutral air</div></div>
+      <div class="kpi"><div class="label">Observed vs expected</div>
+        <div class="val">${at.actual_home_runs.toFixed(0)} / ${at.expected_home_runs.toFixed(0)}</div>
+        <div class="note">unexplained ${at.unexplained_residual >= 0 ? "+" : ""}${at.unexplained_residual.toFixed(0)}</div></div>
+      <div class="kpi"><div class="label">Residual scale</div>
+        <div class="val">sd ${cal.sd_z.toFixed(2)}</div>
+        <div class="note">mean z ${cal.mean_z >= 0 ? "+" : ""}${cal.mean_z.toFixed(3)}; want 0 and 1</div></div>
+      <div class="kpi"><div class="label">Flags vs chance</div>
+        <div class="val">${r.flagged_count ?? 0} / ${r.expected_false_flags.toFixed(0)}</div>
+        <div class="note">flagged at |z| &ge; ${r.threshold}, against what chance produces</div></div>
+    </div>
+    <p class="hint">${esc(r.summary)}</p>
+    <table><thead><tr><th>date</th><th class="num">balls</th><th class="num">actual</th>
+      <th class="num">expected</th><th class="num">air worth</th><th class="num">residual</th>
+      <th class="num">z</th><th></th></tr></thead><tbody>${flagged}</tbody></table>`;
+}
+
+function renderBacktest() {
+  const b = STATE.backtest, host = $("#bt-result");
+  if (!b) { host.innerHTML = `<p class="note">Could not reach the backtest API.</p>`; return; }
+  if (!b.available) {
+    host.innerHTML = `<div class="kpi"><div class="label">Not run</div>
+      <div class="note">${esc(b.detail)} Run <code>${esc(b.command)}</code> (${esc(b.phase)}).</div></div>`;
+    return;
+  }
+  const f = b.resolution_floor;
+  const block = (name, data) => {
+    const mae = Object.entries(data.mean_absolute_error).map(([k, v]) =>
+      `<tr><td>${esc(k)}</td><td class="num">${v.toFixed(4)}</td></tr>`).join("");
+    const cmp = data.comparisons.map(c => {
+      const strong = Math.abs(c.z) >= 2.5;
+      return `<tr><td>${esc(c.better)} over ${esc(c.worse)}</td>
+        <td class="num">${c.delta >= 0 ? "+" : ""}${c.delta.toFixed(4)}</td>
+        <td class="num">${c.z >= 0 ? "+" : ""}${Number.isFinite(c.z) ? c.z.toFixed(2) : "&mdash;"}</td>
+        <td${strong ? ' style="font-weight:600"' : ""}>${esc(c.verdict || "")}</td></tr>`;
+    }).join("");
+    return `<h3>${esc(name)}</h3>
+      <table><thead><tr><th>method</th><th class="num">mean abs error</th></tr></thead>
+        <tbody>${mae}</tbody></table>
+      <table><thead><tr><th>comparison</th><th class="num">delta</th><th class="num">z</th>
+        <th>verdict</th></tr></thead><tbody>${cmp}</tbody></table>`;
+  };
+
+  host.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><div class="label">Games predicted</div>
+        <div class="val">${b.games.toLocaleString()}</div>
+        <div class="note">${esc(b.window.start)} to ${esc(b.window.end)}</div></div>
+      <div class="kpi"><div class="label">Smallest difference it could detect</div>
+        <div class="val">${f.detectable_runs_per_game.toFixed(3)}</div>
+        <div class="meta">runs per game</div></div>
+      <div class="kpi"><div class="label">Spread from game to game</div>
+        <div class="val">${f.runs_sd.toFixed(2)}</div>
+        <div class="meta">runs; ${f.home_runs_sd.toFixed(2)} HR SD</div></div>
+    </div>
+    ${block("Home runs", b.home_runs)}
+    ${block("Runs", b.runs)}`;
+}
+
+function renderToday() {
+  const o = STATE.overview, flagHost = $("#td-flags"), noteHost = $("#td-notable");
+  if (!o) { flagHost.innerHTML = `<p class="note">Could not reach the API.</p>`; return; }
+
+  const nar = o.narrative;
+  const narPanel = $("#td-narrative-panel");
+  if (narPanel) {
+    narPanel.hidden = !nar;
+    if (nar) {
+      $("#td-narrative").innerHTML =
+        nar.paragraphs.map(p => `<p class="lede">${esc(p)}</p>`).join("");
+    }
+  }
+
+  const lr = o.last_run;
+  const staleHost = $("#td-freshness");
+  if (staleHost && lr) {
+    const when = String(lr.started_utc).slice(0, 16).replace("T", " ");
+    staleHost.innerHTML = `<span class="tag tag-even">Slate Generated: ${esc(when)} UTC</span>`;
+  }
+
+  const f = o.flags || {};
+  if (!f.available) {
+    flagHost.innerHTML = `<p class="note">No environmental flags for this slate.</p>`;
+  } else {
+    const cards = (f.recent || []).map(g => `
+      <div class="finding">
+        <div class="finding-head">
+          <span class="finding-when">${esc(g.official_date)}</span>
+          <span class="finding-where">${esc(g.park_name || g.park_id)}</span>
+          <span class="tag ${g.direction === "carries" ? "tag-up" : "tag-down"}">
+            ${g.direction === "carries" ? "carries" : "holds up"}</span>
+        </div>
+        <p>${esc(g.plain)}</p>
+      </div>`).join("");
+    flagHost.innerHTML = cards || `<p class="note">No flags in range.</p>`;
+  }
+
+  const notes = (o.notable_games || []).map(g => `
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-when">${esc(g.official_date)}</span>
+        <span class="tag ${Number(g.z) > 0 ? "tag-up" : "tag-down"}">z ${Number(g.z).toFixed(1)}</span>
+      </div>
+      <p>${esc(g.plain)}</p>
+    </div>`).join("");
+
+  noteHost.innerHTML = notes || `<p class="note">No outlier residuals recorded.</p>`;
+}
+
+function initSplits() {
+  const s = STATE.splits;
+  if (!s || !s.available) return;
+  $("#sp-stat").innerHTML = s.stats_available
+    .map(x => `<option value="${esc(x.key)}">${esc(x.label)}</option>`).join("");
+  $("#sp-cond").innerHTML = s.conditions_available
+    .map(x => `<option value="${esc(x.key)}">${esc(x.label)}</option>`).join("");
+  $("#sp-stat").value = s.stat.key;
+  $("#sp-cond").value = s.condition.key;
+  fillBinOptions(s);
+  $("#sp-cond").addEventListener("change", () => {
+    const next = STATE.conditionBins && STATE.conditionBins[$("#sp-cond").value];
+    $("#sp-bin").innerHTML = `<option value="">Every ${esc(binNoun())}</option>` +
+      (next || []).map(b => `<option value="${esc(b.key)}">${esc(b.label)}</option>`).join("");
+  });
+  $("#sp-run").addEventListener("click", runSplits);
+  renderSplits();
+}
+
+function binNoun() {
+  const key = $("#sp-cond").value || "";
+  return key === "month" ? "month" : "case";
+}
+
+function fillBinOptions(s) {
+  STATE.conditionBins = STATE.conditionBins || {};
+  if (STATE.labels && STATE.labels.conditions) {
+    for (const [key, entry] of Object.entries(STATE.labels.conditions)) {
+      STATE.conditionBins[key] = Object.entries(entry.bins || {})
+        .map(([k, label]) => ({ key: k, label }));
+    }
+  }
+  const opts = (s.bin_options || []).map(b =>
+    `<option value="${esc(b.key)}">${esc(b.label)}</option>`).join("");
+  $("#sp-bin").innerHTML = `<option value="">Every ${esc(binNoun())}</option>` + opts;
+  if (s.selected_bin) $("#sp-bin").value = s.selected_bin;
+}
+
+async function runSplits() {
+  const params = {
+    stat: $("#sp-stat").value,
+    condition: $("#sp-cond").value,
+    min_pa: $("#sp-minpa").value || 40,
+  };
+  const team = $("#sp-team").value.trim();
+  if (team) params.team = team;
+  const bin = $("#sp-bin").value;
+  if (bin) params.bin = bin;
+  $("#sp-result").innerHTML = `<p class="note">Working&hellip;</p>`;
+  STATE.splits = await api("/api/splits", params).catch(e => ({ available: false, detail: e.message }));
+  renderSplits();
+}
+
+function renderSplits() {
+  const s = STATE.splits, host = $("#sp-result");
+  if (!s || !s.available) {
+    host.innerHTML = `<div class="kpi"><div class="label">Not available</div>
+      <div class="note">${esc((s && s.detail) || "")}</div></div>`;
+    return;
+  }
+  $("#sp-def").textContent = s.condition.definition || "";
+  fillBinOptions(s);
+
+  const head = s.columns.map(c => {
+    const num = ["pa", "overall", "difference"].includes(c.key) || c.key === s.stat.key;
+    return `<th${num ? ' class="num"' : ""}>${esc(c.label)}</th>`;
+  }).join("");
+
+  const body = s.rows.map(r => s.columns.map(c => {
+    const v = r[c.key];
+    if (v === null || v === undefined) return `<td class="num">&mdash;</td>`;
+    if (typeof v !== "number") return `<td>${esc(v)}</td>`;
+    if (c.key === "pa" || c.key.startsWith("pa__")) {
+      return `<td class="num">${Math.round(v)}</td>`;
+    }
+    const sign = c.key === "difference" && v > 0 ? "+" : "";
+    return `<td class="num">${sign}${v.toFixed(3)}</td>`;
+  }).join("")).join("</tr><tr>");
+
+  const scope = s.selected_bin
+    ? `in ${esc((s.bins[0] || s.selected_bin))}`
+    : "in a bin";
+  host.innerHTML = s.rows.length
+    ? `<p class="note">${s.rows.length} players with at least ${s.min_pa} plate
+       appearances ${scope}, one row each, ranked by how far they are from their
+       own overall ${esc(s.stat.label.toLowerCase())}.</p>
+       <table><thead><tr>${head}</tr></thead><tbody><tr>${body}</tr></tbody></table>`
+    : `<p class="note">No players clear the plate-appearance floor for this split.</p>`;
+}
+
+function renderAnomalySplits() {
+  const a = STATE.anomalySplits, host = $("#sp-anomaly");
+  if (!a || !a.available) {
+    host.innerHTML = `<div class="kpi"><div class="label">Not available</div>
+      <div class="note">${esc((a && a.detail) || "")}</div></div>`;
+    return;
+  }
+
+  const table = rows => rows.length
+    ? `<table><thead><tr><th>Player</th><th>Team</th><th>Condition</th><th>When</th>
+       <th>Statistic</th><th class="num">In that case</th><th class="num">Overall</th>
+       <th class="num">PA</th><th class="num">z</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.player_name)}</td><td>${esc(r.team_abbr)}</td>
+        <td>${esc(r.condition_label)}</td><td>${esc(r.bin_label)}</td>
+        <td>${esc(r.stat_label)}</td>
+        <td class="num">${Number(r.value).toFixed(3)}</td>
+        <td class="num">${Number(r.baseline).toFixed(3)}</td>
+        <td class="num">${r.pa}</td>
+        <td class="num">${Number(r.z) >= 0 ? "+" : ""}${Number(r.z).toFixed(1)}</td></tr>`).join("") +
+      `</tbody></table>`
+    : "";
+
+  const tested = Number(a.comparisons).toLocaleString();
+  const flagged = a.flagged.length
+    ? `<p class="note"><strong>${a.flagged.length}</strong> of ${tested} splits survive the
+       false-discovery correction at q ${a.false_discovery_rate}.</p>${table(a.flagged)}`
+    : `<div class="kpi"><div class="label">None survive the correction</div>
+       <div class="note">No player differs from their own overall figure once all ${tested}
+       comparisons are accounted for.</div></div>`;
+
+  host.innerHTML = flagged +
+    `<h3 style="margin-top:1.5rem">Largest differences, uncorrected</h3>` + table(a.largest_raw);
+}
+
+const CM = { a: null, b: null };
+
+function initCompare() {
+  ["a", "b"].forEach(side => {
+    const input = $(`#cm-${side}`);
+    let timer = null;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => lookupPlayer(side), 220);
+    });
+  });
+  $("#cm-run").addEventListener("click", runCompare);
+  $("#cm-chart").addEventListener("click", runSeries);
+  openOnSomething();
+}
+
+async function openOnSomething() {
+  const res = await api("/api/compare-default").catch(() => ({ players: [] }));
+  if (res.players.length < 2) return;
+  CM.a = { batter_id: res.players[0].batter_id, player_name: res.players[0].player_name };
+  CM.b = { batter_id: res.players[1].batter_id, player_name: res.players[1].player_name };
+  $("#cm-a").value = CM.a.player_name;
+  $("#cm-b").value = CM.b.player_name;
+  runCompare();
+  runSeries();
+}
+
+async function lookupPlayer(side) {
+  const q = $(`#cm-${side}`).value.trim();
+  if (q.length < 2) return;
+  const res = await api("/api/players", { q }).catch(() => ({ players: [] }));
+  $(`#cm-${side}-list`).innerHTML = res.players
+    .map(p => `<option value="${esc(p.player_name)}">${esc(p.team_abbr || "")} · ${p.games} games</option>`)
+    .join("");
+  const exact = res.players.find(p => p.player_name.toLowerCase() === q.toLowerCase());
+  CM[side] = (exact || res.players[0] || null);
+}
+
+async function runCompare() {
+  const host = $("#cm-result");
+  for (const side of ["a", "b"]) { if (!CM[side]) await lookupPlayer(side); }
+  if (!CM.a || !CM.b) {
+    host.innerHTML = `<p class="note">Pick two players.</p>`;
+    return;
+  }
+  host.innerHTML = `<p class="note">Working&hellip;</p>`;
+  const res = await api("/api/compare", {
+    a: CM.a.batter_id, b: CM.b.batter_id,
+    dimension: $("#cm-dim").value, match_on: $("#cm-match").value,
+  }).catch(e => ({ available: false, detail: e.message }));
+  renderCompare(res);
+}
+
+function renderCompare(r) {
+  const host = $("#cm-result");
+  if (!r || !r.available) {
+    host.innerHTML = `<p class="note">${esc((r && r.detail) || "Could not compare.")}</p>`;
+    return;
+  }
+  const [A, B] = r.players;
+  const shared = r.match_on === "pitcher"
+    ? `${r.common_pitchers} pitchers both faced`
+    : r.match_on === "team" ? `${r.common_teams} clubs both played`
+    : "full seasons, not matched";
+
+  const cell = (side, key, digits) => {
+    if (!side || side[key] === null || side[key] === undefined) return `<td class="num">&mdash;</td>`;
+    return `<td class="num">${Number(side[key]).toFixed(digits)}</td>`;
+  };
+
+  const rows = r.levels.map(lv => {
+    const thin = !lv.a || !lv.b ||
+      Math.min(lv.a.pitches || 0, lv.b.pitches || 0) < 15;
+    return `<tr${thin ? ' class="muted"' : ""}>
+      <td>${esc(lv.level)}</td>
+      ${cell(lv.a, "pitches", 0)}${cell(lv.a, "swing_rate", 3)}${cell(lv.a, "contact_rate", 3)}${cell(lv.a, "avg", 3)}
+      ${cell(lv.b, "pitches", 0)}${cell(lv.b, "swing_rate", 3)}${cell(lv.b, "contact_rate", 3)}${cell(lv.b, "avg", 3)}
+      <td>${thin ? "thin sample" : ""}</td></tr>`;
+  }).join("");
+
+  host.innerHTML = `
+    <div style="margin-bottom:0.75rem"><span class="tag tag-neutral">Sample: ${esc(shared)}</span></div>
+    <div class="tablewrap"><table>
+      <thead>
+        <tr><th></th><th class="num" colspan="4">${esc(A.name)}</th>
+            <th class="num" colspan="4">${esc(B.name)}</th><th></th></tr>
+        <tr><th>${esc(r.dimension.key.replace(/_/g, " "))}</th>
+            <th class="num">Pitches</th><th class="num">Swing</th><th class="num">Contact</th><th class="num">AVG</th>
+            <th class="num">Pitches</th><th class="num">Swing</th><th class="num">Contact</th><th class="num">AVG</th>
+            <th></th></tr>
+      </thead><tbody>${rows}</tbody></table></div>`;
+}
+
+async function runSeries() {
+  const host = $("#cm-series");
+  for (const side of ["a", "b"]) { if (!CM[side]) await lookupPlayer(side); }
+  const ids = [CM.a, CM.b].filter(Boolean).map(p => p.batter_id);
+  if (!ids.length) { host.innerHTML = `<p class="note">Pick at least one player.</p>`; return; }
+
+  host.innerHTML = `<p class="note">Working&hellip;</p>`;
+  const r = await api("/api/timeseries", {
+    ids: ids.join(","), stat: $("#cm-stat").value, window: $("#cm-window").value,
+  }).catch(e => ({ available: false, detail: e.message }));
+  renderSeries(r);
+}
+
+function renderSeries(r) {
+  const host = $("#cm-series");
+  if (!r || !r.available) {
+    host.innerHTML = `<p class="note">${esc((r && r.detail) || "Nothing to plot.")}</p>`;
+    return;
+  }
+
+  const W = 900, H = 300, PAD = { l: 52, r: 16, t: 14, b: 30 };
+  const pts = r.series.flatMap(s => s.points.filter(p => p.value !== null));
+  if (!pts.length) { host.innerHTML = `<p class="note">No points in range.</p>`; return; }
+
+  const dates = [...new Set(pts.map(p => p.date))].sort();
+  const xOf = d => PAD.l + (dates.indexOf(d) / Math.max(1, dates.length - 1)) * (W - PAD.l - PAD.r);
+  const lo = Math.min(...pts.map(p => p.value)), hi = Math.max(...pts.map(p => p.value));
+  const pad = (hi - lo) * 0.1 || 0.05;
+  const yOf = v => PAD.t + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (H - PAD.t - PAD.b);
+
+  const colours = ["var(--blue)", "var(--red)", "var(--ink)", "var(--yellow)"];
+  const lines = r.series.map((s, i) => {
+    const segments = [];
+    let current = [];
+    for (const p of s.points) {
+      if (p.value === null) { if (current.length > 1) segments.push(current); current = []; }
+      else current.push(`${xOf(p.date).toFixed(1)},${yOf(p.value).toFixed(1)}`);
+    }
+    if (current.length > 1) segments.push(current);
+    return segments.map(seg =>
+      `<polyline fill="none" stroke="${colours[i % colours.length]}" stroke-width="2"
+        stroke-linejoin="round" points="${seg.join(" ")}"/>`).join("");
+  }).join("");
+
+  const ticks = [lo, (lo + hi) / 2, hi].map(v =>
+    `<g><line x1="${PAD.l}" x2="${W - PAD.r}" y1="${yOf(v)}" y2="${yOf(v)}"
+       stroke="var(--grid)" stroke-width="1"/>
+     <text x="${PAD.l - 8}" y="${yOf(v) + 4}" text-anchor="end" font-size="11"
+       fill="var(--ink-3)">${v.toFixed(3)}</text></g>`).join("");
+
+  const legend = r.series.map((s, i) =>
+    `<span class="tag name" style="border-color:${colours[i % colours.length]};
+      color:${colours[i % colours.length]}">${esc(s.name)}</span>`).join(" ");
+
+  host.innerHTML = `
+    <p class="hint">${esc(r.stat_label)}, ${r.window}-game rolling window. ${legend}</p>
+    <div class="tablewrap"><svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}"
+      role="img" aria-label="${esc(r.stat_label)} over the season">
+      ${ticks}${lines}
+      <text x="${PAD.l}" y="${H - 8}" font-size="11" fill="var(--ink-3)">${esc(dates[0])}</text>
+      <text x="${W - PAD.r}" y="${H - 8}" font-size="11" fill="var(--ink-3)"
+        text-anchor="end">${esc(dates[dates.length - 1])}</text>
+    </svg></div>`;
+}
+
+
+const PP_LABEL = {
+  xwoba: "xwOBA", xwoba_contact: "xwOBA/contact", woba: "wOBA",
+  whiff_per_swing: "whiff/sw", swing_rate: "swing%", chase_rate: "chase%",
+  run_value_per_100: "RV/100", barrel_rate: "barrel%", avg_exit_velocity: "EV",
+};
+const PP_ZONES = [["11","1","2","3","12"],["","4","5","6",""],["","7","8","9",""],["13","","","","14"]];
+
+function ppFmt(value, metric) {
+  if (value == null) return "&mdash;";
+  if (metric === "avg_exit_velocity") return value.toFixed(1);
+  if (metric === "run_value_per_100") return (value >= 0 ? "+" : "") + value.toFixed(2);
+  return value.toFixed(3);
+}
+
+function ppColour(value, lo, hi, invert) {
+  if (value == null || hi <= lo) return "transparent";
+  let scaled = (value - lo) / (hi - lo);
+  scaled = Math.max(0, Math.min(1, invert ? 1 - scaled : scaled));
+  return scaled < 1 / 3 ? "var(--paper)" : scaled < 2 / 3 ? "var(--yellow)" : "var(--heat)";
+}
+
+function ppRange(rows, metric) {
+  const values = rows.map(r => r[metric]).filter(v => v != null);
+  if (!values.length) return [0, 1];
+  return [Math.min(...values), Math.max(...values)];
+}
+
+const PP_RING_NAME = ["heart", "shadow", "chase", "waste"];
+const PP_RING_R = [0, 44, 82, 120, 156];
+
+function ppPoint(cx, cy, r, deg) {
+  const rad = deg * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+}
+
+function ppSector(cx, cy, rInner, rOuter, deg1, deg2) {
+  const [ax, ay] = ppPoint(cx, cy, rOuter, deg1);
+  const [bx, by] = ppPoint(cx, cy, rOuter, deg2);
+  const [px, py] = ppPoint(cx, cy, rInner, deg2);
+  const [qx, qy] = ppPoint(cx, cy, rInner, deg1);
+  return `M ${ax} ${ay} A ${rOuter} ${rOuter} 0 0 0 ${bx} ${by}`
+    + ` L ${px} ${py} A ${rInner} ${rInner} 0 0 1 ${qx} ${qy} Z`;
+}
+
+const PP_HATCH = `<defs><pattern id="pp-none" width="6" height="6"
+  patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+  <rect width="6" height="6" fill="transparent"></rect>
+  <line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" stroke-width="2"></line>
+</pattern></defs>`;
+
+function ppFill(row, metric, lo, hi, invert) {
+  if (!row || !row.pitches) return "transparent";
+  return row[metric] == null ? "url(#pp-none)" : ppColour(row[metric], lo, hi, invert);
+}
+
+function ppDirection(slice, hand) {
+  if (slice == null) return "middle";
+  const across = hand === "R" ? "in" : "away";   /* negative plate_x */
+  const toward = hand === "R" ? "away" : "in";   /* positive plate_x */
+  return [
+    `${across}, lower`, `down, ${across} half`, `down, ${toward} half`, `${toward}, lower`,
+    `${toward}, upper`, `up, ${toward} half`, `up, ${across} half`, `${across}, upper`,
+  ][slice] || "middle";
+}
+
+function renderPolar(d, metric, invert) {
+  const host = $("#pp-polar");
+  const bins = {};
+  (d.by_polar || []).forEach(r => { bins[r.loc_bucket] = r; });
+  if (!Object.keys(bins).length) {
+    host.innerHTML = `<p class="note">No location bins for this selection.</p>`;
+    return;
+  }
+
+  const [lo, hi] = ppRange(Object.values(bins), metric);
+  const w = 420, h = 348, cx = w / 2, cy = h / 2;
+
+  const hand = d.player_hand;
+  const known = hand === "L" || hand === "R";
+  const rightLabel = !known ? "+ plate_x" : (hand === "L" ? "inside" : "outside");
+  const leftLabel = !known ? "− plate_x" : (hand === "L" ? "outside" : "inside");
+
+  let shapes = PP_HATCH;
+  const centre = bins.r0;
+  shapes += `<circle cx="${cx}" cy="${cy}" r="${PP_RING_R[1]}"
+    fill="${ppFill(centre, metric, lo, hi, invert)}"
+    stroke="var(--grid)"><title>heart — ${centre ? centre.pitches : 0} pitches</title></circle>`;
+
+  for (let ring = 1; ring <= 3; ring += 1) {
+    for (let s = 0; s < 8; s += 1) {
+      const row = bins[`r${ring}s${s}`];
+      const d1 = -180 + 45 * s, d2 = d1 + 45;
+      shapes += `<path d="${ppSector(cx, cy, PP_RING_R[ring], PP_RING_R[ring + 1], d1, d2)}"
+        fill="${ppFill(row, metric, lo, hi, invert)}"
+        stroke="var(--grid)" stroke-width="1"><title>${PP_RING_NAME[ring]}, ${
+          esc(ppDirection(s, hand))} — ${row ? row.pitches : 0} pitches${
+          row && row[metric] == null ? ", too few to rate" : `, ${PP_LABEL[metric]} ${
+          row ? ppFmt(row[metric], metric) : "n/a"}`}</title></path>`;
+    }
+  }
+
+  const centreValue = centre ? ppFmt(centre[metric], metric) : "&mdash;";
+  host.innerHTML = `
+    <h3>Distance and direction from the middle</h3>
+    <div class="pp-polarwrap">
+      <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"
+           role="img" aria-label="Pitch outcome by distance and direction from the middle of the zone">
+        ${shapes}
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" class="pp-svgtext"
+              style="font-weight:600">${centreValue}</text>
+        <text x="${cx}" y="14" text-anchor="middle" class="pp-svgtext">up</text>
+        <text x="${cx}" y="${h - 5}" text-anchor="middle" class="pp-svgtext">down</text>
+        <text x="6" y="${cy + 4}" class="pp-svgtext">${esc(leftLabel)}</text>
+        <text x="${w - 6}" y="${cy + 4}" text-anchor="end" class="pp-svgtext">${esc(rightLabel)}</text>
+      </svg>
+      <div class="pp-polarkey">
+        ${d.switch && d.hand_split === "all" ? `<p class="hint caution">
+          Switch hitter pooled. Select pitcher hand to view side-specific angles.</p>`
+          : known ? `<p class="hint">Batting ${hand === "L" ? "left" : "right"}-handed
+          against ${d.hand_split === "all" ? "both hands" : d.hand_split + "HP"}.</p>` : ""}
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Band</th><th>Direction</th><th class="num">Pitches</th>
+        <th class="num">${esc(PP_LABEL[metric])}</th><th class="num">Swing %</th>
+        <th class="num">Whiff/Sw %</th></tr></thead>
+      <tbody>${(d.by_polar || []).slice().sort((a, b) => b.pitches - a.pitches).map(r => {
+        const m = /^r(\d)(?:s(\d))?$/.exec(r.loc_bucket) || [];
+        const ring = Number(m[1] || 0);
+        const slice = m[2] == null ? null : Number(m[2]);
+        const mid = slice == null ? null : -180 + 45 * slice + 22.5;
+        const span = mid == null ? "" :
+          ` <span class="pp-n">${(-180 + 45 * slice)}° to ${(-180 + 45 * slice + 45)}°</span>`;
+        return `<tr><td>${esc(PP_RING_NAME[ring] || "?")}</td>
+          <td>${esc(ppDirection(slice, hand))}${span}</td>
+          <td class="num">${r.pitches.toLocaleString()}</td>
+          <td class="num">${ppFmt(r[metric], metric)}</td>
+          <td class="num">${ppFmt(r.swing_rate, "swing_rate")}</td>
+          <td class="num">${ppFmt(r.whiff_per_swing, "whiff_per_swing")}</td></tr>`;
+      }).join("")}</tbody>
+    </table>`;
+}
+
+function ppSelectView(view, push) {
+  const chosen = view === "polar" ? "polar" : "grid";
+  $$(".pp-view").forEach(b =>
+    b.setAttribute("aria-selected", String(b.dataset.view === chosen)));
+  $("#pp-grid").hidden = chosen !== "grid";
+  $("#pp-polar").hidden = chosen !== "polar";
+  STATE.profileView = chosen;
+  if (push) ppPushState();
+}
+
+function ppPushState() {
+  const id = STATE.profile && STATE.profile.player_id;
+  if (!id) return;
+  history.replaceState(null, "", `#profile&player=${id}&role=${$("#pp-role").value}`
+    + `&hand=${$("#pp-hand").value}&metric=${$("#pp-metric").value}`
+    + `&view=${STATE.profileView || "grid"}`);
+}
+
+function renderProfile(d) {
+  const metric = $("#pp-metric").value;
+  const extras = ["whiff_per_swing", "swing_rate", "barrel_rate"].filter(k => k !== metric);
+  const extraHead = extras.map(k => `<th class="num">${esc(PP_LABEL[k])}</th>`).join("");
+  const invert = metric === "whiff_per_swing" || metric === "chase_rate";
+  const head = $("#pp-head");
+
+  if (!d || d.state === "absent") {
+    head.innerHTML = `<div class="kpi"><div class="label">Not built</div>
+      <div class="note">${esc((d && d.message) || "No profile.")}
+      Run <code>${esc((d && d.action) || "envbot profile build")}</code>.</div></div>`;
+    ["#pp-types", "#pp-bands", "#pp-grid", "#pp-polar", "#pp-matrix"]
+      .forEach(s => { $(s).innerHTML = ""; });
+    return;
+  }
+  if (d.state !== "built") {
+    head.innerHTML = `<p class="note">${esc(d.message || "No pitches for that selection.")}</p>`;
+    ["#pp-types", "#pp-bands", "#pp-grid", "#pp-polar", "#pp-matrix"]
+      .forEach(s => { $(s).innerHTML = ""; });
+    return;
+  }
+
+  const o = d.overall || {}, lg = (d.league && d.league.overall) || {};
+  head.innerHTML = `<div class="kpis">
+    <div class="kpi"><div class="label">Pitches seen</div>
+      <div class="val">${(o.pitches || 0).toLocaleString()}</div>
+      <div class="note">${(o.bip || 0).toLocaleString()} put in play, ${d.season}</div></div>
+    <div class="kpi"><div class="label">${esc(PP_LABEL[metric] || metric)}</div>
+      <div class="val">${ppFmt(o[metric], metric)}</div>
+      <div class="note">league ${ppFmt(lg[metric], metric)}</div></div>
+    <div class="kpi"><div class="label">Whiff / swing</div>
+      <div class="val">${ppFmt(o.whiff_per_swing, "whiff_per_swing")}</div>
+      <div class="note">league ${ppFmt(lg.whiff_per_swing, "whiff_per_swing")}</div></div>
+    <div class="kpi"><div class="label">Chase rate</div>
+      <div class="val">${ppFmt(o.chase_rate, "chase_rate")}</div>
+      <div class="note">league ${ppFmt(lg.chase_rate, "chase_rate")}</div></div>
+  </div>
+  <p class="hint">Shading splits each table's own range into thirds: red is the
+    ${invert ? "lowest" : "highest"} third of ${esc(PP_LABEL[metric] || metric)}, yellow the middle,
+    unshaded the rest. Hatched rings had too few pitches to rate.</p>`;
+
+  const baseline = {};
+  (d.league.by_pitch_type || []).forEach(r => { baseline[r.pitch_type] = r; });
+  const [lo, hi] = ppRange(d.by_pitch_type, metric);
+  $("#pp-types").innerHTML = `<table>
+    <thead><tr><th>pitch</th><th class="num">n</th><th class="num">${esc(PP_LABEL[metric])}</th>
+      <th class="num">league</th><th class="num">vs league</th>${extraHead}
+      <th class="num">RV/100</th></tr></thead>
+    <tbody>${d.by_pitch_type.map(r => {
+      const b = baseline[r.pitch_type] || {};
+      const diff = (r[metric] != null && b[metric] != null) ? r[metric] - b[metric] : null;
+      return `<tr>
+        <td>${esc(r.pitch_type)}</td>
+        <td class="num">${r.pitches.toLocaleString()}</td>
+        <td class="num" style="background:${ppColour(r[metric], lo, hi, invert)}">${ppFmt(r[metric], metric)}</td>
+        <td class="num">${ppFmt(b[metric], metric)}</td>
+        <td class="num">${diff == null ? "&mdash;" : (diff >= 0 ? "+" : "") + diff.toFixed(3)}</td>
+        ${extras.map(k => `<td class="num">${ppFmt(r[k], k)}</td>`).join("")}
+        <td class="num">${ppFmt(r.run_value_per_100, "run_value_per_100")}</td>
+      </tr>`;
+    }).join("")}</tbody></table>`;
+
+  const zoneBase = {};
+  (d.league.by_attack_zone || []).forEach(r => { zoneBase[r.loc_bucket] = r; });
+  const bands = ["heart", "shadow", "chase", "waste"]
+    .map(b => d.by_attack_zone.find(r => r.loc_bucket === b)).filter(Boolean);
+  const [blo, bhi] = ppRange(bands, metric);
+  $("#pp-bands").innerHTML = `<table>
+    <thead><tr><th>band</th><th class="num">n</th><th class="num">${esc(PP_LABEL[metric])}</th>
+      <th class="num">league</th>${extraHead}</tr></thead>
+    <tbody>${bands.map(r => {
+      const b = zoneBase[r.loc_bucket] || {};
+      return `<tr>
+        <td>${esc(r.loc_bucket)}</td>
+        <td class="num">${r.pitches.toLocaleString()}</td>
+        <td class="num" style="background:${ppColour(r[metric], blo, bhi, invert)}">${ppFmt(r[metric], metric)}</td>
+        <td class="num">${ppFmt(b[metric], metric)}</td>
+        ${extras.map(k => `<td class="num">${ppFmt(r[k], k)}</td>`).join("")}
+      </tr>`;
+    }).join("")}</tbody></table>`;
+
+  const byZone = {};
+  (d.by_zone || []).forEach(r => { byZone[String(r.loc_bucket).replace(/\.0$/, "")] = r; });
+  const [zlo, zhi] = ppRange(Object.values(byZone), metric);
+  const cells = PP_ZONES.map(row => `<tr>${row.map(z => {
+    if (!z) return `<td class="pp-pad"></td>`;
+    const r = byZone[z];
+    const inZone = Number(z) <= 9;
+    return `<td class="pp-cell${inZone ? " pp-in" : ""}"
+      style="background:${r ? ppColour(r[metric], zlo, zhi, invert) : "transparent"}"
+      title="zone ${esc(z)}: ${r ? r.pitches : 0} pitches">
+      <span class="pp-z">${esc(z)}</span>
+      <span class="pp-v">${r ? ppFmt(r[metric], metric) : "&mdash;"}</span>
+      <span class="pp-n">${r ? r.pitches : 0}</span></td>`;
+  }).join("")}</tr>`).join("");
+  $("#pp-grid").innerHTML = `
+    <h3>Statcast zones</h3>
+    <table class="pp-zonegrid"><tbody>${cells}</tbody></table>`;
+
+  const matrix = d.matrix || [];
+  const types = [...new Set(matrix.map(r => r.pitch_type))];
+  const [mlo, mhi] = ppRange(matrix, metric);
+  $("#pp-matrix").innerHTML = types.length ? `<table>
+    <thead><tr><th>Pitch</th>${["heart", "shadow", "chase", "waste"]
+      .map(b => `<th class="num">${b}</th>`).join("")}</tr></thead>
+    <tbody>${types.map(pt => `<tr><td>${esc(pt)}</td>${
+      ["heart", "shadow", "chase", "waste"].map(b => {
+        const r = matrix.find(x => x.pitch_type === pt && x.loc_bucket === b);
+        return `<td class="num" style="background:${r ? ppColour(r[metric], mlo, mhi, invert) : "transparent"}"
+          title="${r ? r.pitches : 0} pitches">${r ? ppFmt(r[metric], metric) : "&mdash;"}
+          <span class="pp-n">${r ? r.pitches : 0}</span></td>`;
+      }).join("")}</tr>`).join("")}</tbody></table>`
+    : `<p class="note">No pitch-type by location cells for this selection.</p>`;
+
+  renderPolar(d, metric, invert);
+
+  const planeHost = $("#pp-plane");
+  if (planeHost) planeHost.innerHTML = "";
+}
+
+async function runProfile() {
+  const name = $("#pp-player").value.trim();
+  if (!name) return;
+  const role = $("#pp-role").value, hand = $("#pp-hand").value, metric = $("#pp-metric").value;
+  $("#pp-head").innerHTML = `<p class="note">Loading&hellip;</p>`;
+  try {
+    const found = await api("/api/players", { q: name, role });
+    const player = (found.players || [])[0];
+    if (!player) { $("#pp-head").innerHTML = `<p class="note">No player matching ${esc(name)}.</p>`; return; }
+    const id = player.batter_id || player.player_id;
+    const d = await api(`/api/pitch-profile?player=${id}&role=${role}&hand=${hand}&metric=${metric}`);
+    STATE.profile = d;
+    renderProfile(d);
+    ppPushState();
+  } catch (e) {
+    STATE.profile = null;
+    $("#pp-head").innerHTML = `<p class="note err">${esc(e.message)}</p>`;
+    ["#pp-types", "#pp-bands", "#pp-grid", "#pp-polar", "#pp-matrix"]
+      .forEach(sel => { $(sel).innerHTML = ""; });
+  }
+}
+
+function initProfile() {
+  if (!$("#pp-run")) return;
+  $("#pp-run").addEventListener("click", runProfile);
+  $$(".pp-view").forEach(b =>
+    b.addEventListener("click", () => ppSelectView(b.dataset.view, true)));
+  $("#pp-player").addEventListener("keydown", e => { if (e.key === "Enter") runProfile(); });
+  ["#pp-role", "#pp-hand"].forEach(s => $(s).addEventListener("change", runProfile));
+  $("#pp-metric").addEventListener("change", () => {
+    if (STATE.profile) { renderProfile(STATE.profile); ppPushState(); }
+  });
+  const params = new URLSearchParams(location.hash.replace(/^#profile&?/, ""));
+  if (params.get("role")) $("#pp-role").value = params.get("role");
+  if (params.get("hand")) $("#pp-hand").value = params.get("hand");
+  if (params.get("metric")) $("#pp-metric").value = params.get("metric");
+  ppSelectView(params.get("view") || "grid", false);
+  const opening = params.get("player");
+  if (opening) {
+    api(`/api/pitch-profile?player=${opening}&role=${$("#pp-role").value}`
+      + `&hand=${$("#pp-hand").value}&metric=${$("#pp-metric").value}`)
+      .then(d => {
+        STATE.profile = d;
+        if (d.player_name) $("#pp-player").value = d.player_name;
+        renderProfile(d);
+      })
+      .catch(e => { $("#pp-head").innerHTML = `<p class="note err">${esc(e.message)}</p>`; });
+    return;
+  }
+  api("/api/compare-default").then(r => {
+    const first = (r.players || [])[0];
+    if (!first) { renderProfile({ state: "empty", message: "The feature store has no batters yet." }); return; }
+    $("#pp-player").value = first.player_name || "";
+    runProfile();
+  }).catch(() => renderProfile({ state: "absent", message: "Could not reach the player index." }));
+}
+
+function fmt(v, d) { return v == null || Number.isNaN(Number(v)) ? "--" : Number(v).toFixed(d); }
+
+function oddsText(v) { return v == null ? "--" : (v > 0 ? `+${v}` : `${v}`); }
+
+function replicationHtml(r) {
+  if (!r) {
+    return `<h2>Against real sportsbook lines, 2015-2021</h2><p class="note">The replication has not been run. Run <code>envbot odds replicate</code>.</p>`;
+  }
+  const row = (label, e) => {
+    const c = e.t3_against_close, b = e.t3_disagreement_bets.disagree;
+    const f = e.t1_flags_close ? e.t1_flags_close.all : null, s = e.t2_carry_slope;
+    return `<tr><td>${esc(label)}</td><td class="num">${c.games.toLocaleString()}</td>
+      <td class="num">${fmt(c.model_log_loss,4)} / ${fmt(c.market_log_loss,4)}</td><td class="num">${fmt(c.z,2)}</td>
+      <td class="num">${fmt(100*b.roi,1)}%</td>
+      <td class="num">${f ? `${f.bets}, ROI ${fmt(100*f.roi,1)}%` : "--"}</td><td class="num">${f ? fmt(f.z,2) : "--"}</td>
+      <td class="num">${s ? fmt(s.slope,3) : "--"}</td><td class="num">${s ? fmt(s.z,2) : "--"}</td></tr>`;
+  };
+  const seasons = Object.keys(r.seasons).sort().map(y => row(y, r.seasons[y])).join("");
+  return `<h2>Against real sportsbook lines, 2015-2021</h2>
+    <p>No strength demonstrated under the rule fixed before the lines were fetched: a pooled test must reach z 2 in its stated direction <em>and</em> show a profit at closing prices. The closing moneyline beats the win model in every season. The market looks slightly slow to price carry into totals, and betting it makes no money.</p>
+    <table><thead><tr><th>Season</th><th class="num">Games</th><th class="num">Log loss, model / close</th><th class="num">z</th><th class="num">ROI, disagreements</th><th class="num">Carry flags</th><th class="num">z</th><th class="num">Runs per carry point</th><th class="num">z</th></tr></thead>
+    <tbody>${row("pooled", r.pooled)}${seasons}</tbody></table>
+    <p class="note">Carry tests need the historical forecast, which starts in 2018. Negative z on log loss means the market is better.</p>`;
+}
+
+function renderOdds() {
+  const d = STATE.odds;
+  const tests = $("#odds-tests"), slate = $("#odds-slate"), model = $("#odds-model");
+  if (!d) { tests.innerHTML = `<p class="note">Could not reach the odds API.</p>`; return; }
+  if (!d.market_tests.length) {
+    tests.innerHTML = replicationHtml(d.replication);
+  } else {
+    tests.innerHTML = replicationHtml(d.replication) + `<h2>2021, the first pre-registered test</h2>` + d.market_tests.map(t => {
+      const c = t.t3_against_close, f = t.t1_flags_close.all, s = t.t2_carry_slope;
+      return `<p><strong>${t.season}</strong>, ${t.join.joined.toLocaleString()} games with closing prices.</p>
+      <table><thead><tr><th>Test</th><th class="num">Result</th><th class="num">z</th><th>Reading</th></tr></thead><tbody>
+      <tr><td>Win probability vs closing moneyline (log loss, lower is better)</td><td class="num">model ${fmt(c.model_log_loss,4)} / market ${fmt(c.market_log_loss,4)}</td><td class="num">${fmt(c.z,1)}</td><td>${c.z < -2 ? "the market is better" : c.z > 2 ? "the model is better" : "not separable"}</td></tr>
+      <tr><td>Carry flags at the closing total (${f.bets} bets)</td><td class="num">${f.wins} won, ${fmt(f.expected_wins,1)} priced, ROI ${fmt(100*f.roi,1)}%</td><td class="num">${fmt(f.z,2)}</td><td>${Math.abs(f.z) < 2 ? "the market already prices the weather" : "different from the market"}</td></tr>
+      <tr><td>Runs over the closing total, per carry point</td><td class="num">${fmt(s.slope,3)} runs</td><td class="num">${fmt(s.z,2)}</td><td>${Math.abs(s.z) < 2 ? "not resolved" : "resolved"}</td></tr>
+      </tbody></table>`;
+    }).join("") + `<p class="note">A gap between this system's fair price and the market's is a difference of opinion, not an edge. The design of these tests is fixed in docs/MARKET_TEST_2021.md.</p>`;
+  }
+  const s = d.slate;
+  if (!s) {
+    slate.innerHTML = `<p class="note">No slate yet. Run <code>envbot odds slate</code>.</p>`;
+  } else {
+    const rows = s.games.map(g => {
+      const q = g.total_runs_quantiles || {}, m = g.market;
+      return `<tr><td>${esc(g.date)}</td><td>${esc(g.matchup)}</td><td>${esc(g.away_pitcher || "TBD")} / ${esc(g.home_pitcher || "TBD")}</td>
+        <td class="num">${fmt(g.home_win_probability,3)}</td><td class="num">${oddsText(g.fair_home)}</td><td class="num">${oddsText(g.fair_away)}</td>
+        <td class="num">${m ? oddsText(m.home_odds) + " / " + oddsText(m.away_odds) : "--"}</td><td class="num">${m ? fmt(m.p_home,3) : "--"}</td>
+        <td class="num">${q.p10 != null ? `${fmt(q.p10,0)}-${fmt(q.p50,0)}-${fmt(q.p90,0)}` : "--"}</td>
+        <td class="num">${g.carry_index != null ? fmt(g.carry_index,1) : "--"}</td><td>${esc(g.carry_flag || "")}</td></tr>`;
+    }).join("");
+    slate.innerHTML = `<p class="note">Slate ${esc(s.start)} to ${esc(s.end)}, generated ${esc(s.generated || "")}. Lineups are projections and starters are probable. Run ranges are the simulator's and have not been scored against a market.</p>
+      <table><thead><tr><th>Date</th><th>Game</th><th>Starters (away / home)</th><th class="num">P(home)</th><th class="num">Fair home</th><th class="num">Fair away</th><th class="num">Market</th><th class="num">Market P(home)</th><th class="num">Runs 10-50-90</th><th class="num">Carry</th><th>Flag</th></tr></thead><tbody>${rows}</tbody></table>`
+      + (s.skipped.length ? `<p class="note">Skipped: ${s.skipped.map(x => esc(x.join(" "))).join("; ")}</p>` : "");
+  }
+  const w = d.model;
+  model.innerHTML = !w ? `<p class="note">Not trained. Run <code>envbot odds train</code>.</p>` :
+    `<p>Walk-forward over ${w.walk_forward.games.toLocaleString()} games: log loss ${fmt(w.walk_forward.log_loss,4)} against ${fmt(w.walk_forward.log_loss_always_home_rate,4)} for the home rate alone; winners called ${fmt(100*w.walk_forward.accuracy,1)}% against ${fmt(100*w.walk_forward.accuracy_always_home,1)}% for always home.</p>
+     <p class="note">Inputs: ${w.features.map(esc).join(", ")}. Data ${esc(w.date_range[0])} to ${esc(w.date_range[1])}. Trained ${esc(w.trained_on)}.</p>`;
+}
+
+function selectTab(name) {
+  const wanted = String(name || "").split("&")[0];
+  const buttons = $$("nav.tabs button");
+  const target = buttons.find(b => b.dataset.tab === wanted) || buttons[0];
+  buttons.forEach(x => x.setAttribute("aria-selected", String(x === target)));
+    $$("section[id^=tab-]").forEach(s => { s.hidden = s.id !== `tab-${target.dataset.tab}`; });
+  return target.dataset.tab;
+}
+$$("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  const name = selectTab(b.dataset.tab);
+  history.replaceState(null, "", `#${name}`);
+}));
+window.addEventListener("hashchange", () => selectTab(location.hash.slice(1)));
+if (location.hash) selectTab(location.hash.slice(1));
+
+$("#refresh").addEventListener("click", () => boot());
+
+async function boot() {
+  try {
+    if (!SNAPSHOT) await loadSnapshot();
+    const [catalog, status, tables] = await Promise.all([
+      api("/api/catalog"), api("/api/status"), api("/api/tables"),
+    ]);
+    STATE.catalog = catalog; STATE.status = status; STATE.tables = tables.tables;
+    STATE.odds = await api("/api/odds").catch(() => null);
+    renderOdds();
+    $("#kpis").innerHTML = SNAPSHOT
+      ? `<div class="kpi"><div class="label">Loading</div>
+      <div class="note">Reading the published snapshot.</div></div>`
+      : `<div class="kpi"><div class="label">Reading the store</div>
+      <div class="note">The first load after the dashboard starts can take a minute. Odds are ready now.</div></div>`;
+    STATE.parks = await api("/api/parks").catch(e => ({ state: "absent", message: e.message, parks: [], findings: [] }));
+    STATE.overview = await api("/api/overview").catch(() => null);
+    renderKpis();
+    STATE.models = await api("/api/models").catch(() => null);
+    STATE.anomaly = await api("/api/anomaly").catch(() => null);
+    STATE.backtest = await api("/api/backtest").catch(() => null);
+    STATE.labels = await api("/api/labels").catch(() => null);
+    STATE.splits = await api("/api/splits").catch(() => null);
+    STATE.anomalySplits = await api("/api/anomaly-splits").catch(() => null);
+    STATE.modelName = STATE.modelName || "xhr";
+    if (!STATE.wired) { initExplore(); initConditions(); initParks(); initCatalog(); initSplits(); initCompare(); initProfile(); STATE.wired = true; }
+    else { runExplore(); renderCondContext(); runConditional(); renderParks(); renderCatalog(); }
+    renderPipeline();
+    renderModelPicker();
+    renderModel();
+    renderToday();
+    renderAnomaly();
+    renderBacktest();
+    renderAnomalySplits();
+  } catch (e) {
+    $("#kpis").innerHTML = `<div class="kpi"><div class="label err">Cannot reach the API</div>
+      <div class="note">${esc(e.message)}</div></div>`;
+  }
+}
+boot();
+</script>
+</div>
+<footer class="site-foot">
+  <div class="foot-inner">
+    <p class="credit">Created by James Hoyal</p>
+    <p>Data from the MLB Stats API and Baseball Savant. Weather data by
+      <a href="https://open-meteo.com/">Open-Meteo.com</a>, CC BY 4.0.</p>
+    <p class="snapshot-only" id="foot-snapshot"></p>
+  </div>
+</footer>
+</body>
+</html>
