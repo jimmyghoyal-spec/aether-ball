@@ -1,0 +1,78 @@
+{
+  "what": "Empirical drag and lift coefficients for a baseball, measured from tracking data.",
+  "method": {
+    "source": "Hall, I. N. and Nathan, A. M. (2009), 'Determining the Drag Coefficient from PITCHf/x Data'",
+    "url": "https://baseball.physics.illinois.edu/LiftDrag-1.pdf",
+    "note": "Statcast publishes the same nine-parameter constant-acceleration fit the paper works from, so each pitch yields a direct measurement of both coefficients.",
+    "air_density": "This project's own, computed per game in Phase 4 from STATION pressure. The paper notes a nominal density is a significant error source; at Coors the real density is 19% below sea level."
+  },
+  "drag": {
+    "form": "Cd = a + b*v + c*v^2, v in mph",
+    "coefficients": [
+      0.792572,
+      -0.01054024,
+      6.086776e-05
+    ],
+    "domain_mph": [
+      68.0,
+      98.0
+    ],
+    "r_squared_binned": 0.585,
+    "pitches": 658252,
+    "shape": "Shallow U, the drag-crisis signature: 0.353 at 70 mph, minimum 0.336 at 87, 0.347 at 100.",
+    "outside_domain": "Held at the boundary, never extrapolated. A quadratic fitted over a 30 mph window says nothing trustworthy at 120."
+  },
+  "lift": {
+    "form": "Cl = a*S/(b+S), S the TRANSVERSE spin factor",
+    "coefficients": [
+      0.3962,
+      0.2212
+    ],
+    "r_squared_binned": 0.98,
+    "pitches": 406048,
+    "fitted_on": [
+      "FF",
+      "SI",
+      "CH",
+      "FS"
+    ],
+    "why": "Those convert nearly all spin to Magnus force (measured lift per unit spin factor 0.91-1.01) against 0.28 for a slider, whose spin is largely gyroscopic. Fitting across all pitch types gives a non-monotonic curve that is pitch mix, not physics.",
+    "linear_alternative_r_squared": 0.596
+  },
+  "validation": {
+    "test": "Integrate 4,000 held-out four-seam and sinker trajectories from release and compare the predicted plate crossing to the observed one.",
+    "horizontal_median_error_in": -0.199,
+    "horizontal_mean_abs_error_in": 1.061,
+    "vertical_median_error_in": -0.111,
+    "vertical_mean_abs_error_in": 1.116,
+    "end_speed_median_error_mph": -0.197,
+    "end_speed_mean_abs_error_mph": 0.516,
+    "reading": "A baseball is 2.9 inches across. Median bias is under a quarter inch over a 55 foot flight, and 90% of pitches land within about one ball width."
+  },
+  "season": 2026,
+  "fitted_at_utc": "2026-09-14T22:58:59.241871+00:00",
+  "drag_extension": {
+    "what": "Behaviour of the drag curve outside the 68-98 mph window pitches occupy.",
+    "low_speed_rise": 1.198,
+    "high_speed_rise": 0.0,
+    "fitted_against": "Statcast projected home run distances, 2026",
+    "balls": 5092,
+    "criterion": "unbiased mean, not minimal RMSE",
+    "mean_error_ft": -0.87,
+    "median_absolute_error_ft": 18.0,
+    "rmse_ft": 29.6,
+    "selection_stability": {
+      ">=340ft": 1.235,
+      ">=380ft": 1.206,
+      ">=420ft": 1.358
+    },
+    "high_speed_sensitivity_ft": -0.42,
+    "notes": [
+      "Only the extrapolations are fitted; the measured 68-98 mph quadratic is untouched.",
+      "RMSE falls monotonically as the parameter rises, because more drag compresses the spread. That absorbs scatter from per-ball backspin, which Statcast does not publish, so the mean is the defensible target.",
+      "Home runs are selected on distance; the fit was repeated at 340/380/420 ft thresholds and shows no downward drift, which is the direction selection bias would produce.",
+      "Extending the high-speed side by 40% moves a 420-foot flight by less than half a foot, so holding it flat is measured rather than assumed."
+    ],
+    "status": "WITHDRAWN 2026-12-10 per Phase 20. This fit absorbed the Magnus-vector defect Phase 20 fixed; against the corrected engine the same 1.198 gives a mean error of about +18.9 ft, and refitting gives 2.584, which is not a physical drag value. 1.198 is kept on physical grounds (Cd ~0.53 near 40 mph). The mean_error_ft and selection_stability figures below describe the pre-fix engine and no longer hold."
+  }
+}

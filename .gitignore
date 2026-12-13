@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# Data lake. Never committed -- it is large, regenerable from raw, and raw
+# itself is an immutable local archive (CLAUDE.md rule 6). Structure is kept
+# via .gitkeep so a fresh clone has the medallion layout.
+# ---------------------------------------------------------------------------
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Stadium reference table IS committed -- hand-curated ground truth.
+!reference/**
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local secrets and overrides
+.env
+.env.local
+settings.local.toml
+
+# Scratch copies of API responses. The originals live in data/raw/.
+scratch/*.json

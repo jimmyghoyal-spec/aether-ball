@@ -1,0 +1,188 @@
+[project]
+name = "mlb-env-bot"
+version = "0.1.0"
+description = "Models how physical and contextual conditions affect MLB outcomes, and flags where reality diverges from expectation."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "duckdb>=1.1",
+    "pyarrow>=17.0",
+    "pandas>=2.2",
+    "numpy>=2.0",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.5",
+    "typer>=0.12",
+    "structlog>=24.4",
+    "httpx>=0.27",
+    "tenacity>=9.0",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.31",
+    # Needed at runtime by models/, sim/ and backtest/, not only in
+    # development: a plain install without these produces a package whose
+    # entire model layer raises ImportError on first use.
+    "lightgbm>=4.7.0",
+    "scipy>=1.18.1",
+    "openpyxl>=3.1.5",
+]
+
+[project.scripts]
+envbot = "mlb_env_bot.cli:app"
+hoyal = "mlb_env_bot.cli:app"
+
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pandas-stubs>=2.2",
+    "types-python-dateutil>=2.9",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mlb_env_bot"]
+
+# ---------------------------------------------------------------------------
+# ruff
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",    # pycodestyle
+    "F",         # pyflakes
+    "I",         # isort
+    "N",         # pep8-naming
+    "UP",        # pyupgrade
+    "B",         # bugbear
+    "A",         # builtins shadowing
+    "C4",        # comprehensions
+    "DTZ",       # naive-datetime bans -- we store UTC-aware only
+    "PD",        # pandas-vet
+    "PT",        # pytest style
+    "RET",       # returns
+    "SIM",       # simplify
+    "ARG",       # unused args
+    "PTH",       # use pathlib
+    "ERA",       # commented-out code
+    "PL",        # pylint
+    "RUF",
+]
+ignore = [
+    "PLR0913",  # many args is normal for physics signatures
+    "PLR0917",  # ditto, positional count
+    "PLR2004",  # magic values are normal in physics constants
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004", "ARG001", "ARG002", "PLC0415", "N806"]
+"src/mlb_env_bot/models/multitask_latent.py" = ["N806", "N803", "PLR0915"]
+# The CLI imports lazily on purpose: `envbot --help` must not pull in duckdb,
+# pandas and pyarrow. Same for uvicorn, which only the serving path needs.
+"src/mlb_env_bot/cli.py" = ["PLC0415"]
+"src/mlb_env_bot/dashboard/app.py" = ["PLC0415"]
+# lightgbm loads a native OpenMP runtime at import. Nothing outside training
+# should pay that cost, and the module's specifications are read by the docs
+# and the manifest without ever fitting anything.
+"src/mlb_env_bot/models/xhr.py" = ["PLC0415"]
+"src/mlb_env_bot/models/component.py" = ["PLC0415"]
+# Imports the training loop lazily so a benchmark import does not pull in
+# lightgbm for callers that only want the Savant comparison.
+"src/mlb_env_bot/models/benchmark.py" = ["PLC0415"]
+# The dashboard imports the model layer lazily so serving the page never pulls
+# in lightgbm and its native OpenMP runtime.
+"src/mlb_env_bot/dashboard/queries.py" = ["PLC0415"]
+# verify.py reaches up into L3 for exactly one reconciliation, and does it
+# inside the function so the parse package does not depend on the anomaly
+# layer at import time. The lazy import is what keeps the layering honest.
+"src/mlb_env_bot/parse/verify.py" = ["PLC0415"]
+# The orchestrator imports each step lazily so that `envbot run --help` does
+# not pull in lightgbm, duckdb and pyarrow to print a usage string.
+"src/mlb_env_bot/automation/pipeline.py" = ["PLC0415"]
+# The narrative layer reads from L3 and the backtest harness, and imports them
+# inside the functions so composing a sentence does not pull in lightgbm.
+"src/mlb_env_bot/narrative/compose.py" = ["PLC0415"]
+# Imports the feature and storage layers lazily so pricing a moneyline does
+# not pull in lightgbm and the whole simulator.
+"src/mlb_env_bot/betting/predict.py" = ["PLC0415"]
+"src/mlb_env_bot/betting/upcoming.py" = ["PLC0415"]
+"src/mlb_env_bot/features/pitch_profile.py" = ["PLC0415"]
+"src/mlb_env_bot/features/wind_transfer.py" = ["PLC0415"]
+"src/mlb_env_bot/features/directional_carry.py" = ["PLC0415"]
+"src/mlb_env_bot/features/build.py" = ["PLC0415"]
+"src/mlb_env_bot/models/predictive.py" = ["PLC0415"]
+"src/mlb_env_bot/sealed/log.py" = ["PLC0415"]
+"src/mlb_env_bot/sealed/seal.py" = ["PLC0415"]
+"src/mlb_env_bot/sealed/score.py" = ["PLC0415"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mlb_env_bot"]
+
+# ---------------------------------------------------------------------------
+# mypy -- strict is REQUIRED on physics/ (CLAUDE.md rule 4)
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["mlb_env_bot"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_return_any = true
+
+[[tool.mypy.overrides]]
+module = "mlb_env_bot.physics.*"
+strict = true
+disallow_any_explicit = true
+disallow_any_generics = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["duckdb.*", "pyarrow.*", "scipy.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------------------
+# pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+]
+markers = [
+    "leakage: enforces the as_of contract (CLAUDE.md rule 3)",
+    "purity: enforces physics/ purity (CLAUDE.md rule 4)",
+    "slow: excluded from the default loop",
+    "novel_stats: guards the pre-registration of the eight novel statistics",
+]
+# Deprecations in OUR code are errors. Third-party ones are noted and ignored --
+# anyio/starlette churn is not a signal about this project.
+filterwarnings = [
+    "error::DeprecationWarning:mlb_env_bot.*",
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning:starlette.*",
+]
+
+[tool.coverage.run]
+source = ["src/mlb_env_bot"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
