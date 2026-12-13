@@ -1278,11 +1278,13 @@ def default_comparison(settings: Settings | None = None) -> list[dict[str, Any]]
     ]
 
 
-def player_search_payload(query: str, settings: Settings | None = None) -> dict[str, Any]:
-    """Batters matching a name, one row each."""
+def player_search_payload(
+    query: str, settings: Settings | None = None, *, role: str = "batter"
+) -> dict[str, Any]:
+    """Players matching a name, one row each, as batters or as pitchers."""
     from mlb_env_bot.features.matchup import find_players
 
-    return {"players": find_players(query, settings or get_settings())[:25]}
+    return {"players": find_players(query, settings or get_settings(), role=role)[:25]}
 
 
 def time_series_payload(

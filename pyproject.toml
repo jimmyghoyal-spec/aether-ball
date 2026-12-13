@@ -27,7 +27,7 @@ dependencies = [
 
 [project.scripts]
 envbot = "mlb_env_bot.cli:app"
-hoyal = "mlb_env_bot.cli:app"
+aether-ball = "mlb_env_bot.cli:app"
 
 
 [dependency-groups]

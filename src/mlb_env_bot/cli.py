@@ -32,6 +32,7 @@ run_app = typer.Typer(help="Scheduled operation: bring the system up to date.")
 backtest_app = typer.Typer(help="Roll the whole system forward through a season and score it.")
 anomaly_app = typer.Typer(help="Pre-game condition flags and post-game residual attribution.")
 parse_app = typer.Typer(help="Reprocess the raw archive into bronze and silver.")
+site_app = typer.Typer(help="A static copy of the dashboard, for GitHub Pages.")
 app.add_typer(catalog_app, name="catalog")
 app.add_typer(data_app, name="data")
 app.add_typer(ref_app, name="reference")
@@ -48,6 +49,7 @@ app.add_typer(app_app, name="app")
 app.add_typer(odds_app, name="odds")
 app.add_typer(profile_app, name="profile")
 app.add_typer(sealed_app, name="sealed")
+app.add_typer(site_app, name="site")
 
 log = get_logger(__name__)
 
@@ -2058,6 +2060,50 @@ def model_drag_fit(
     )
 
 
+@site_app.command("build")
+def site_build(
+    out: Annotated[Path, typer.Option(help="Directory to write the site into.")] = Path("site"),
+    min_pitches: Annotated[
+        int, typer.Option(help="Season pitches a player needs for a published profile.")
+    ] = 1000,
+    hitters: Annotated[
+        int, typer.Option(help="Busiest hitters whose every pairing is published.")
+    ] = 24,
+) -> None:
+    """Write the dashboard and a snapshot of its data as static files.
+
+    The open-ended views -- search any table, compare any two hitters -- need
+    the live store. The snapshot holds every fixed view, every split at its
+    default filters, a profile for each regular and every pairing of the
+    busiest hitters, and says plainly that anything else runs locally.
+    """
+    from mlb_env_bot.dashboard.snapshot import build_site
+
+    started = datetime.now(UTC)
+
+    def progress(done: int, total: int, key: str) -> None:
+        if done % 50 == 0 or done == total:
+            elapsed = (datetime.now(UTC) - started).total_seconds() / 60
+            typer.echo(f"  {done:,}/{total:,}  {elapsed:5.1f} min  {key[:70]}")
+
+    report = build_site(
+        out, profile_min_pitches=min_pitches, compare_hitters=hitters, progress=progress
+    )
+    typer.secho(
+        f"wrote {report.written:,} payloads, {report.total_bytes / 1e6:.1f} MB, to {out}",
+        bold=True,
+    )
+    typer.echo(
+        f"  profiles: {report.counts.get('batter', 0)} batters, "
+        f"{report.counts.get('pitcher', 0)} pitchers; "
+        f"comparisons among {report.counts.get('compare', 0)} hitters"
+    )
+    if report.missing:
+        typer.secho(f"  {len(report.missing)} requests failed and are not published:", fg="yellow")
+        for line in report.missing[:20]:
+            typer.echo(f"    {line}")
+
+
 @app_app.command("open")
 def app_open(
     browser: Annotated[bool, typer.Option(help="Open a browser too.")] = True,
@@ -2142,7 +2188,7 @@ def app_install(
     if not result.has_icon:
         typer.secho("  no icon generated; the app works with a generic one", fg="yellow")
     typer.echo("")
-    typer.echo("  open it from Spotlight or Launchpad as 'Hoyal Ball',")
+    typer.echo("  open it from Spotlight or Launchpad as 'Aether-Ball',")
     typer.echo("  or drag it to the Dock to keep it there.")
     typer.echo("")
     typer.secho(
@@ -2461,7 +2507,7 @@ def profile_show(
     """
     from mlb_env_bot.dashboard.queries import pitch_profile_payload, player_search_payload
 
-    found = player_search_payload(name).get("players") or []
+    found = player_search_payload(name, role=role).get("players") or []
     if not found:
         typer.secho(f"No player matching {name!r}.", fg="yellow")
         raise typer.Exit(1)

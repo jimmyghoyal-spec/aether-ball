@@ -42,3 +42,4 @@ settings.local.toml
 
 # Scratch copies of API responses. The originals live in data/raw/.
 scratch/*.json
+site/

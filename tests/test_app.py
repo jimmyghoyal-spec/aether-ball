@@ -78,15 +78,15 @@ def test_bundle_has_the_shape_macos_expects(tmp_path) -> None:  # type: ignore[n
     result = bundle.build(directory=tmp_path)
     app = result.path
 
-    assert app.name == "Hoyal Ball.app"
+    assert app.name == "Aether-Ball.app"
     assert (app / "Contents" / "Info.plist").exists()
-    assert (app / "Contents" / "MacOS" / "hoyal-ball").exists()
+    assert (app / "Contents" / "MacOS" / "aether-ball").exists()
 
 
 def test_the_launch_script_is_executable(tmp_path) -> None:  # type: ignore[no-untyped-def]
     """Written by Python, so the execute bit has to be set deliberately."""
     result = bundle.build(directory=tmp_path)
-    script = result.path / "Contents" / "MacOS" / "hoyal-ball"
+    script = result.path / "Contents" / "MacOS" / "aether-ball"
 
     assert script.stat().st_mode & stat.S_IXUSR
 
@@ -97,7 +97,7 @@ def test_every_path_in_the_launcher_is_absolute(tmp_path) -> None:  # type: igno
     A bare `python` or `uv` does not resolve and the failure is silent.
     """
     result = bundle.build(directory=tmp_path)
-    script = (result.path / "Contents" / "MacOS" / "hoyal-ball").read_text()
+    script = (result.path / "Contents" / "MacOS" / "aether-ball").read_text()
 
     for line in script.splitlines():
         if line.startswith(("PROJECT=", "PYTHON=")):
@@ -115,7 +115,7 @@ def test_the_launcher_invokes_a_module_that_has_a_main_guard(
     how this first shipped.
     """
     result = bundle.build(directory=tmp_path)
-    script = (result.path / "Contents" / "MacOS" / "hoyal-ball").read_text()
+    script = (result.path / "Contents" / "MacOS" / "aether-ball").read_text()
     assert "-m mlb_env_bot.cli" in script
 
     import mlb_env_bot.cli as cli_module
@@ -131,7 +131,7 @@ def test_the_bundle_warns_when_the_project_moves(tmp_path) -> None:  # type: ign
     will ever see.
     """
     result = bundle.build(directory=tmp_path)
-    script = (result.path / "Contents" / "MacOS" / "hoyal-ball").read_text()
+    script = (result.path / "Contents" / "MacOS" / "aether-ball").read_text()
 
     assert 'if [ ! -d "$PROJECT" ]' in script
     assert "osascript" in script
@@ -158,7 +158,7 @@ def test_info_plist_hides_the_dock_icon(tmp_path) -> None:  # type: ignore[no-un
     info = plistlib.loads((result.path / "Contents" / "Info.plist").read_bytes())
 
     assert info["LSUIElement"] is True
-    assert info["CFBundleExecutable"] == "hoyal-ball"
+    assert info["CFBundleExecutable"] == "aether-ball"
 
 
 def test_a_closed_port_reads_as_closed() -> None:

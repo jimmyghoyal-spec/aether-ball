@@ -280,6 +280,7 @@ envbot app install             build the macOS app bundle (~/Applications)
 envbot app open                start the dashboard if needed, then show it
 envbot app status              whether it is up, and where the log is
 envbot app stop                stop the dashboard server
+envbot site build --out site   a static copy of the dashboard, for GitHub Pages
 
 envbot ingest backfill --first 2015 --last 2026   every source for a range of seasons
 envbot ingest schedule         a season's index, one request
@@ -320,7 +321,16 @@ should carry near-zero weight there. If they do not, the pipeline is leaking.
 ## Dashboard
 
 Local, read-only, loopback-only, no auth, no cloud. `make dashboard`, or the
-**Hoyal Ball** app in `~/Applications` (`envbot app install`).
+**Aether-Ball** app in `~/Applications` (`envbot app install`).
+
+The public site is a static copy (`dashboard/snapshot.py`). GitHub Pages serves files, not
+queries, so the builder runs every request the copy answers through the real app and
+writes each payload to a file, keyed by path and sorted parameters. The page, finding the
+snapshot marker, reads files instead of the API: every fixed view, every split at its
+default filters, a pitch profile for each regular, every pairing of the busiest hitters.
+Anything else -- free search, another filter, another pair -- is a key it does not hold,
+and it says that query runs locally. The page and the builder must agree on the key;
+`tests/test_snapshot.py` pins it, including which parameters are ignored.
 
 The app is a real macOS bundle rather than a shell alias, so the Dock, Spotlight and
 Launchpad treat it as an application. Clicking it starts the server if it is not already
@@ -444,11 +454,17 @@ Too few to score.
   `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.mlb-env-bot.daily.plist`.
 - Live market prices need `ENVBOT_ODDS_API_KEY` in `.env`.
 
-**Remote.** `origin` is the private GitHub repo `jimmyghoyal-spec/hoyal-ball`. It was
+**Remote.** `origin` is the public GitHub repo `jimmyghoyal-spec/aether-ball`. It was
 published as a single commit with no parent, by the user's choice, so nothing the cleanup
 removed is on GitHub. Work on `main`, which tracks `origin/main`. The full history lives
 only on this machine, in `rebuild/odds-analyzer` and `snapshot/2026-12-10`; never push
 either, because that publishes the removed betting code and retracted reports.
+
+**Published site.** https://jimmyghoyal-spec.github.io/aether-ball/ is GitHub Pages
+serving the `gh-pages` branch, which holds only the output of `envbot site build`: the
+dashboard page plus a snapshot of its data. To republish, build into `site/` (gitignored),
+then commit that folder alone as an orphan `gh-pages` and force-push it; the branch keeps
+one commit, so old snapshots do not pile up.
 
 **Known costs and gaps:**
 - The daily run reparses every season from raw, about 80 CPU-minutes, because bronze

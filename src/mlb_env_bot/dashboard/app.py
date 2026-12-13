@@ -237,9 +237,12 @@ def _register_compare(app: FastAPI) -> None:
     """
 
     @app.get("/api/players")
-    def players(q: str = Query(description="Name fragment.")) -> dict[str, Any]:
-        """Batters matching a name, one row each."""
-        return queries.player_search_payload(q)
+    def players(
+        q: str = Query(description="Name fragment."),
+        role: str = Query(default="batter", pattern="^(batter|pitcher)$"),
+    ) -> dict[str, Any]:
+        """Players matching a name, one row each."""
+        return queries.player_search_payload(q, role=role)
 
     @app.get("/api/compare-default")
     def compare_default() -> dict[str, Any]:

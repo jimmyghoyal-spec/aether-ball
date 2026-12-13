@@ -303,6 +303,38 @@ def test_player_search_returns_one_row_per_player() -> None:
     assert "drop_duplicates" in source or "nunique" in source
 
 
+def test_a_pitcher_who_never_batted_can_be_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pitchers are looked up in the pitcher table, not the batter table.
+
+    Since the universal designated hitter most pitchers never bat, so searching
+    batters for them returns nothing, and the pitch profile could not be opened
+    for Paul Skenes at all.
+    """
+    from mlb_env_bot.config import get_settings
+    from mlb_env_bot.features import matchup
+
+    tables = {
+        "batter_game": pd.DataFrame(
+            {"batter_id": [], "game_pk": [], "player_name": [], "team_abbr": []}
+        ),
+        "pitcher_game": pd.DataFrame(
+            {
+                "pitcher_id": [694973, 694973],
+                "game_pk": [1, 2],
+                "player_name": ["Paul Skenes", "Paul Skenes"],
+                "team_abbr": ["PIT", "PIT"],
+            }
+        ),
+    }
+    monkeypatch.setattr(matchup, "read_table", lambda _layer, name, *_args, **_kwargs: tables[name])
+
+    settings = get_settings()
+    assert matchup.find_players("skenes", settings, role="batter") == []
+    assert matchup.find_players("skenes", settings, role="pitcher") == [
+        {"player_id": 694973, "player_name": "Paul Skenes", "team_abbr": "PIT", "games": 2}
+    ]
+
+
 def test_the_rolling_window_rebuilds_rates_from_components() -> None:
     """Averaging per-game rates weights a one-appearance game like a six.
 

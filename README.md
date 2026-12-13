@@ -1,10 +1,10 @@
-# Hoyal Ball
+# Aether-Ball
 
 **Every pitch of every MLB season since 2015, the conditions it was thrown in, and an
 honest answer to the question every fan argues about: which players do the conditions
 actually change?**
 
-Hoyal Ball holds **8,127,029 pitches from 27,622 games**, 2015 through 2026. Every pitch
+Aether-Ball holds **8,127,029 pitches from 27,622 games**, 2015 through 2026. Every pitch
 is joined to the weather, the air density, the altitude, the wind, the position of the
 sun and the game situation it happened in.
 
@@ -17,6 +17,9 @@ sun and the game situation it happened in.
 
 It runs entirely on one laptop, built from three free public sources: the MLB Stats
 API, Baseball Savant and Open-Meteo.
+
+**See it live: [jimmyghoyal-spec.github.io/aether-ball](https://jimmyghoyal-spec.github.io/aether-ball/)**,
+a published snapshot of the dashboard.
 
 ## What you can do with it
 
@@ -31,7 +34,7 @@ weather effect.
 
 **Compare two hitters on equal terms.** Two batters in different divisions face
 different pitchers in different parks, so comparing their season lines partly compares
-their schedules. Hoyal Ball can restrict both hitters to the pitchers, or the teams,
+their schedules. Aether-Ball can restrict both hitters to the pitchers, or the teams,
 they have both faced. It then breaks the matchup down by pitch type, zone, count,
 pitcher or opponent, with each player's rolling form alongside.
 
@@ -54,15 +57,16 @@ Splits are where baseball statistics go to lie. "Hits .400 in day games" is the
 classic. Test enough players under enough conditions and thousands of splits look
 remarkable by pure chance.
 
-Hoyal Ball's screen tested **408,390 player-condition comparisons**:
+Aether-Ball's screen tested **408,390 player-condition comparisons**:
 
 - every batter from 2015 to 2026, with at least 40 plate appearances in each split;
 - under 18 conditions;
 - in five rate statistics: batting average, on-base, slugging, strikeout rate and walk
   rate.
 
-The usual test of significance, p < 0.05, would have flagged **12,020** of them. Hoyal
-Ball corrects for testing all 408,390 at once, using a false-discovery-rate correction.
+The usual test of significance, p < 0.05, would have flagged **12,020** of them.
+Aether-Ball corrects for testing all 408,390 at once, using a false-discovery-rate
+correction.
 **Ten survive.** The expected number of flukes among those ten is about half of one.
 
 | Player | Condition | Statistic | Under it | Overall | PA |
@@ -169,12 +173,21 @@ for what it is.
   It is never filled with a plausible guess.
 - **Raw data kept as fetched.** Every API response is archived unchanged, so the whole
   store can be rebuilt from scratch.
-- **1,349 automated tests.** The physics engine is pure and strictly type-checked.
+- **1,359 automated tests.** The physics engine is pure and strictly type-checked.
 
 ## The dashboard
 
 A local, read-only website (`make dashboard`, then http://127.0.0.1:8787), or the
-**Hoyal Ball** Mac app (`envbot app install`). Its views include:
+**Aether-Ball** Mac app (`envbot app install`).
+
+The [live site](https://jimmyghoyal-spec.github.io/aether-ball/) is a static copy of it,
+published with `envbot site build`. GitHub Pages serves files rather than running
+queries, so the copy holds every overview, every statistic under every condition, a
+pitch profile for every regular of 2026, and every pairing of the season's busiest
+hitters. Free-text search and any other query run against the full store locally, and
+the site says so where it applies.
+
+Its views include:
 
 - **Look up stats:** search any team, season or player, with min/max filters on any
   tracked statistic.

@@ -287,13 +287,31 @@ def _names(settings: Settings | None = None) -> dict[int, str]:
     return {int(k): str(v) for k, v in zip(unique["batter_id"], unique["player_name"], strict=True)}
 
 
-def find_players(query: str, settings: Settings | None = None) -> list[dict[str, Any]]:
-    """Look a batter up by name.
+_ROSTERS: dict[str, tuple[str, str, str]] = {
+    "batter": ("batter_game", "batter_id", "batter_id"),
+    "pitcher": ("pitcher_game", "pitcher_id", "player_id"),
+}
 
-    One row per player, not one per game -- the store is keyed by batter and
+
+def find_players(
+    query: str, settings: Settings | None = None, *, role: str = "batter"
+) -> list[dict[str, Any]]:
+    """Look a player up by name, as a batter or as a pitcher.
+
+    One row per player, not one per game -- the store is keyed by player and
     game, and a naive search returns the same person six hundred times.
+
+    Pitchers are searched in their own table. Since the universal designated
+    hitter most of them never bat, so a batter lookup cannot find them: it found
+    Tarik Skubal only because he batted twice, and never found Paul Skenes.
     """
-    frame = read_table("gold", "batter_game", settings or get_settings())
+    table, key, field_name = _ROSTERS[role]
+    frame = read_table(
+        "gold",
+        table,
+        settings or get_settings(),
+        columns=(key, "game_pk", "player_name", "team_abbr"),
+    )
     if frame.empty or "player_name" not in frame.columns:
         return []
 
@@ -302,14 +320,14 @@ def find_players(query: str, settings: Settings | None = None) -> list[dict[str,
         return []
 
     grouped = (
-        matches.groupby(["batter_id", "player_name"], observed=True)
+        matches.groupby([key, "player_name"], observed=True)
         .agg(games=("game_pk", "nunique"), team_abbr=("team_abbr", _most_common))
         .reset_index()
         .sort_values("games", ascending=False)
     )
     return [
         {
-            "batter_id": int(str(record["batter_id"])),
+            field_name: int(str(record[key])),
             "player_name": str(record["player_name"]),
             "team_abbr": None if pd.isna(record["team_abbr"]) else str(record["team_abbr"]),
             "games": int(str(record["games"])),

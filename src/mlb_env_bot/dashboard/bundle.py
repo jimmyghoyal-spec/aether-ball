@@ -31,7 +31,7 @@ from mlb_env_bot.logging_setup import get_logger
 
 log = get_logger(__name__)
 
-APP_NAME = "Hoyal Ball"
+APP_NAME = "Aether-Ball"
 BUNDLE_ID = "com.mlb-env-bot.dashboard"
 
 LAUNCH_SCRIPT = """#!/bin/bash
@@ -45,12 +45,12 @@ PROJECT="{project}"
 PYTHON="{python}"
 
 if [ ! -d "$PROJECT" ]; then
-  osascript -e 'display alert "Hoyal Ball" message "Project moved"'
+  osascript -e 'display alert "Aether-Ball" message "Project moved"'
   exit 1
 fi
 
 if [ ! -x "$PYTHON" ]; then
-  osascript -e 'display alert "Hoyal Ball" message "Run make install"'
+  osascript -e 'display alert "Aether-Ball" message "Run make install"'
   exit 1
 fi
 
@@ -99,7 +99,7 @@ def _info_plist() -> dict[str, object]:
         "CFBundleVersion": "1.0",
         "CFBundleShortVersionString": "1.0",
         "CFBundlePackageType": "APPL",
-        "CFBundleExecutable": "hoyal-ball",
+        "CFBundleExecutable": "aether-ball",
         "CFBundleIconFile": "icon",
         "LSMinimumSystemVersion": "12.0",
         "LSUIElement": True,
@@ -278,7 +278,7 @@ def build(settings: Settings | None = None, *, directory: Path | None = None) ->
 
     (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps(_info_plist()))
 
-    launcher = macos / "hoyal-ball"
+    launcher = macos / "aether-ball"
     launcher.write_text(LAUNCH_SCRIPT.format(project=resolved.project_root, python=python))
     launcher.chmod(launcher.stat().st_mode | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
 
