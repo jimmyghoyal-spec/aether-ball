@@ -1,159 +1,193 @@
-# mlb-env-bot
+# Hoyal Ball
 
-How much does the air a baseball game is played in change what happens on the field?
-That means temperature, pressure, humidity, wind, altitude and sun. And does knowing it
-give a better price on a game than the betting market already has?
+**Every pitch of every MLB season since 2015, the conditions it was thrown in, and an
+honest answer to the question every fan argues about: which players do the conditions
+actually change?**
 
-The system runs entirely on one machine, with no cloud, no accounts and no managed
-services. Its data comes from three free public sources: the MLB Stats API, Baseball
-Savant and Open-Meteo. A public archive of closing lines is used for the market tests.
-It holds every regular season from 2015, the first year of Statcast, through 2026:
-27,622 games and 8,127,029 pitches.
+Hoyal Ball holds **8,127,029 pitches from 27,622 games**, 2015 through 2026. Every pitch
+is joined to the weather, the air density, the altitude, the wind, the position of the
+sun and the game situation it happened in.
 
-## The short version
+- **Pick any hitter or pitcher** and see how they fare in the cold, in thin air, with
+  the wind blowing out, under the lights, against left-handers or in extra innings.
+  Each split is measured against the player's own baseline, not the league's.
+- **Put two hitters side by side** against the same pitchers.
+- **Let the system search every player under every condition** and tell you which
+  differences are real and which are just noise.
 
-- **The air is real and measurable.** Carry, a physics-derived index of how far a
-  standard fly ball would travel in the game's air, improves an out-of-sample home run
-  model. The gain concentrates 7:1 in unusual air, which is what a mechanism looks like
-  and what a correlated covariate does not. Before games were played, the flags it
-  raised separated home runs by 0.64 per game (z 11.5, 2018-2026).
-- **The market already knows.** Against real closing lines for 2015-2021, the system
-  shows no strength under a rule fixed before the lines were fetched. Its win model
-  loses to the closing moneyline in every one of seven seasons (pooled z -6.0). The
-  market looks slightly slow to price carry into totals (z 2.3), but betting on that
-  makes no money at closing prices.
-- **So the product reports and never recommends.** It prints a fair price for each
-  upcoming game beside the market's, with the forecast air. It treats a gap as a
-  difference of opinion, because the evidence says the market is the better forecaster.
+It runs entirely on one laptop, built from three free public sources: the MLB Stats
+API, Baseball Savant and Open-Meteo.
 
-## Does it beat the market?
+## What you can do with it
 
-No. Every test was pre-registered in [docs/MARKET_TEST_2021.md](docs/MARKET_TEST_2021.md)
-before any line was fetched: first for 2021 alone, then as a replication across
-2015-2021. The rule was also fixed in advance: a strength is claimed only if a pooled
-test reaches z >= 2 in the stated direction **and** shows a profit at closing prices.
+**Put any player under any condition.** The catalog tracks 121 statistics and 46
+conditions, for batters, pitchers or whole teams. The conditions include temperature,
+air density, park elevation, wind out to center and across the field, sun altitude, day
+or night, and roof open or closed. They also include home or away, the handedness
+matchup, the inning, times through the order, the score margin and the month. Every
+split is measured against the player's own overall line, so "Judge in the cold" is
+compared with Judge, not with the league. A great hitter's talent never passes for a
+weather effect.
 
-| Test | Seasons | n | Result | z | Profit at close |
+**Compare two hitters on equal terms.** Two batters in different divisions face
+different pitchers in different parks, so comparing their season lines partly compares
+their schedules. Hoyal Ball can restrict both hitters to the pitchers, or the teams,
+they have both faced. It then breaks the matchup down by pitch type, zone, count,
+pitcher or opponent, with each player's rolling form alongside.
+
+**See how a player handles every pitch and every location.** Each player is broken down
+by pitch type and by where the pitch crossed the plate, against the league on the same
+pitch. Locations are banded heart, shadow, chase and waste. The bands are scaled to each
+batter's own strike zone, so tall and short hitters are each judged by their own zone.
+Two examples from 2026:
+
+- Manny Machado's expected wOBA against four-seam fastballs was **.394**, against **.337**
+  for the league on the same pitch. Against cutters it was **.416**, against .348.
+- Tarik Skubal's four-seamer held hitters to an expected wOBA of **.276**, against the
+  league's .337.
+
+**Find the players who genuinely differ.** This is the part most stat sites can't do.
+
+## The outliers it found
+
+Splits are where baseball statistics go to lie. "Hits .400 in day games" is the
+classic. Test enough players under enough conditions and thousands of splits look
+remarkable by pure chance.
+
+Hoyal Ball's screen tested **408,390 player-condition comparisons**:
+
+- every batter from 2015 to 2026, with at least 40 plate appearances in each split;
+- under 18 conditions;
+- in five rate statistics: batting average, on-base, slugging, strikeout rate and walk
+  rate.
+
+The usual test of significance, p < 0.05, would have flagged **12,020** of them. Hoyal
+Ball corrects for testing all 408,390 at once, using a false-discovery-rate correction.
+**Ten survive.** The expected number of flukes among those ten is about half of one.
+
+| Player | Condition | Statistic | Under it | Overall | PA |
 |---|---|---|---|---|---|
-| T1: bet over/under on carry flags | 2018-21 | 1,372 bets | won 718, priced 686.5 | +1.70 | -0.2% |
-| T2: runs over the closing total, on forecast carry | 2018-21 | 6,822 games | +0.031 runs per carry point | +2.26 | (via T1) |
-| T3: win model vs closing moneyline, log loss | 2015-21 | 15,134 games | 0.6771 vs 0.6713 | -6.01 | |
-| T3: bet where model and close differ by 4+ points | 2015-21 | 7,130 bets | won 3,111, priced 3,094.1 | +0.41 | -1.6% |
+| José Ramírez | Extra innings | Walk rate | 29.6% | 10.1% | 115 |
+| Andrés Giménez | Extra innings | Walk rate | 22.6% | 5.0% | 53 |
+| Mike Trout | Extra innings | Walk rate | 38.8% | 16.0% | 80 |
+| Paul Goldschmidt | Parks 300-800 m up | Walk rate | 16.5% | 12.0% | 1,592 |
+| Aaron Judge | Extra innings | Walk rate | 39.0% | 16.3% | 77 |
+| Jorge Polanco | Batting right vs left-handers | Walk rate | 4.6% | 8.6% | 1,360 |
+| David Peralta | Extra innings | Walk rate | 22.4% | 7.5% | 85 |
+| Eugenio Suárez | Against left-handers | Walk rate | 13.2% | 9.7% | 1,752 |
+| Nolan Arenado | Air density under 1.10 kg/m³ | Slugging | .633 | .513 | 1,975 |
+| Christian Walker | Parks above 800 m | Strikeout rate | 9.2% | 23.3% | 217 |
 
-T1 and T2 start in 2018 because Open-Meteo's historical forecast holds values only
-from then. Using observed weather would leak the outcome into a pre-game test.
+"Overall" is the player's own figure across every season in the store. Every one of
+the ten has a real baseball story behind it, and the system found each one without
+being told where to look.
 
-T2 is the one place the market looks slow. All four seasons have a positive slope, and
-a ten-point carry swing is worth about a third of a run the total did not include. But
-a third of a run moves the chance of the over by a few points, about what the margin
-takes back, and T1 shows exactly that. Eight pooled statistics were reported, so one
-reaching z 2.26 is weaker evidence than it looks on its own. Per-season figures and the
-join checks are in the market test document.
+**It found Coors Field from the air.** The screen was given air density, not ballpark
+names, and it went straight to Denver.
 
-## What the air does
+- **Nolan Arenado** slugged .633 in the thinnest air in the majors, against .513
+  overall. 96% of those plate appearances came at Coors Field, his home park from 2015
+  to 2020. Some of that is home cooking, but no other park has thinner air.
+- **Christian Walker** never played there as anything but a visitor. Above 800 m he
+  struck out **9.2%** of the time, against 23.3% overall: less than half as often. Every
+  one of those plate appearances was at Coors Field. That fits the physics this project
+  models: a pitch's break comes from the air, and thin air gives the same spin less to
+  push against. The split alone can't prove the cause, but it points straight at it.
 
-Environmental effects enter only through four component models: home run, called
-strike, contact and field out. Each is fitted as a **ladder**: a baseline, then one
-rung per added input, all scored walk-forward on the same rows. Validation runs from
-July 2019 to September 2026.
+**It found managers walking the star on purpose.** Five of the ten are extra-inning
+walk rates. Since 2020, every extra inning starts with a runner on second, and putting
+the next dangerous hitter on first sets up a force at every base. The data shows how
+completely managers adopted that strategy:
 
-**Home run probability on a batted ball** (1,355,239 balls, 4.8% home runs):
+- Before 2020, intentional walks were already six times as common in extra innings as
+  in regulation.
+- Since the rule, they are **27 times** as common: 6.0% of extra-inning plate
+  appearances, against 0.2% in regulation.
+- **26 of José Ramírez's 34** extra-inning walks were intentional. So were 20 of Aaron
+  Judge's 30 and 16 of Mike Trout's 31.
 
-| Rung added | Log-loss gain, all balls | Gain, contested balls |
-|---|---|---|
-| park | +0.00344 | +0.03049 |
-| carry index | +0.00083 | +0.00723 |
-| directional carry (wind against the ball's own spray angle) | +0.00052 | +0.00463 |
-| raw weather on top | +0.00010 | |
+Nobody asked the system about strategy. It found a managerial habit by reading the walk
+column.
 
-"Contested" means the baseline gives a probability between 0.01 and 0.99: 89,507
-balls. Pooled scores on a rare outcome mostly measure the 83% of balls that are
-obviously not home runs.
+**It found a hitter at home.** Paul Goldschmidt walked 16.5% of the time at parks
+between 300 and 800 m, against 12.0% overall. 1,377 of those plate appearances were
+home games at Chase Field in Phoenix, from 2015 to 2018. The condition was altitude,
+and the screen reports the finding as what it is: a park split.
 
-The test that separates a mechanism from a covariate is whether the gain
-**concentrates where physics says it should**. Carry's gain is 0.00171 on balls hit in
-unusual air, more than four index points from normal (z 12.7, n 345,470), against
-0.00024 in ordinary air (z 4.2): about 7:1. A feature that merely correlated with home
-runs would help evenly.
+**It found the platoon edge, both ways.** Eugenio Suárez walks 13.2% of the time
+against left-handers, against 9.7% overall, over 1,752 plate appearances. Jorge Polanco
+goes the other way: batting right-handed against lefties, he walks 4.6% of the time,
+against 8.6% overall, over 1,360.
 
-**Called strike, contact and field out** show what a null looks like. A pitch is in
-flight for 0.4 seconds and a fly ball for about 4, so the air should matter little to
-the first two. It doesn't:
+Just below the cut sit the names you would expect: Trevor Story's slugging in thin air
+(.602 against .482) and Vladimir Guerrero Jr.'s extra-inning walks. The dashboard shows
+both lists, the ten that survive and the largest uncorrected differences, each labelled
+for what it is.
 
-- Weather rungs score -0.00016 on called strike and -0.00012 on contact. A feature
-  carrying only noise scores slightly negative, because the model spends splits on it.
-- Carry adds -0.000006 to field out. Park (+0.00095) and fielder alignment (+0.00470)
-  carry that model instead.
+## The conditions are measured, not guessed
 
-**Pre-game flags.** A game is flagged when its forecast carry sits in the top or bottom
-tenth of that park's own earlier games. Across 2018-2026, 4,339 of 18,982 eligible
-games were flagged. "Carries" games produced 0.31 more home runs than their park's
-average and "holds up" games 0.32 fewer: a 0.64 home-run difference per game, z 11.5.
-That is a real effect, and T1 shows it is already in the price.
+- **Air density** comes from station pressure, temperature and humidity. It does not
+  use the sea-level pressure most weather feeds report, which would erase Denver's
+  altitude while looking perfectly plausible. The verification step fails if Coors
+  Field does not come out as the thinnest air in the league.
+- **A physics engine** flies a reference fly ball through each game's air, with drag
+  and spin lift. The distance it carries becomes a carry index for that game.
+- **Wind is resolved against each park's own orientation**, using the home-plate-to-
+  center-field bearing MLB publishes for every park. Each game's wind is split into
+  "out to center" and "across", so a breeze is measured by what it does to a fly ball.
+- **The sun's position is computed for every plate appearance.** Most "night" games
+  start in daylight, so the day/night flag on its own measures the schedule, not the
+  light.
+- **Forecast and observed weather are kept apart.** Forecasts are used for anything
+  predicted before a game, and observations for what actually happened. Closed-roof
+  games get the indoor reading, never the outdoor wind.
 
-**Backtest.** The forecast backtest rolls June to September 2026 forward. Every model,
-pool and baseline is rebuilt fortnightly from earlier games only, and every prediction
-uses the forecast air. It was last completed in September, on the 2026 store:
+**The proof that the air matters:**
 
-- **Home runs:** the models beat a park baseline by 0.069 per game in mean absolute error
-  (z 5.7). Adding the forecast air over neutral air changes the error by 0.001 (z 0.1).
-  That null was guaranteed before the run: for an adjustment this size, the best
-  achievable reduction is 0.038 against a smallest detectable difference of 0.092. The
-  tail-against-tail flag comparison above is the design that can see the effect.
-- **Runs:** no method beats the league average.
+- **Before games were played,** working from the forecast alone, the system flagged
+  4,339 of 18,982 games (2018-2026) as unusually good or bad for carrying the ball.
+- **The flags held up.** "Carries" games produced 0.31 more home runs than their park's
+  average, and "holds up" games 0.32 fewer. That is a 0.64 home-run swing per game, at
+  z 11.5.
+- **On individual batted balls,** adding carry improves an out-of-sample home run
+  model. The gain lands 7 to 1 in unusual air, exactly where physics says it should.
+- **Where the air shouldn't matter, it doesn't.** A pitch is in flight for 0.4 seconds,
+  so weather adds nothing to the called-strike and contact models. That is the result
+  physics predicts, and it shows the pipeline isn't manufacturing effects.
 
-Rerunning it on the twelve-season store exposed a leak in the runs simulation:
-batters were rated on priors from later in the season. It is fixed, and the home-run
-comparison never read those priors. The rerun was then stopped at 23 June: it had slowed to half
-an hour per simulated day with the machine deep in swap, much of it from a dashboard
-query since fixed. Run alone it managed 20 seconds to 1.5 minutes a day, so a full rerun
-is a few hours. `envbot backtest run --start 2026-06-01 --end 2026-09-27` reproduces it.
+## Built so the findings hold up
 
-## What it produces
+- **Two pitch sources, reconciled.** MLB's game feed and Baseball Savant are joined
+  pitch by pitch and checked with 53 checks per season. All 53 pass on every one of the
+  twelve seasons, and the two sources agree on the call for every joined pitch.
+- **No peeking at the future.** Every model trains only on games before the ones it
+  predicts. Every feature takes an `as_of` date and reads only data from before it, and
+  a dedicated test suite enforces this.
+- **Corrected screening.** Every outlier list publishes how many flukes to expect
+  beside how many it found.
+- **Nothing invented.** A value without a source stays empty and is declared as a gap.
+  It is never filled with a plausible guess.
+- **Raw data kept as fetched.** Every API response is archived unchanged, so the whole
+  store can be rebuilt from scratch.
+- **1,349 automated tests.** The physics engine is pure and strictly type-checked.
 
-`envbot odds slate` covers each game not yet played. For each one it gives:
+## The dashboard
 
-- **Fair moneyline** from the win model: a logistic on six home-minus-away
-  differences, refit fortnightly, walk-forward. The inputs are lineup on-base and
-  slugging, starter strikeout-minus-walk and contact allowed, and team record and run
-  differential. Over 27,318 games it scores log loss 0.6783 against 0.6911 for the home
-  rate alone, and 56.7% correct against 53.3%.
-- **Run distribution** from the Monte Carlo simulator: mean runs for each side, and
-  the 10th, 50th and 90th percentile of the total.
-- **Forecast air**: the carry index, flagged if it sits in the park's top or bottom
-  tenth. At a retractable roof the flag is marked conditional, because the roof
-  decision is made on the day.
-- **The market beside it**, when `ENVBOT_ODDS_API_KEY` is set in `.env`: a consensus
-  devigged price across books and the best price on each side. Books that disagree
-  with the consensus by more than 12 points, or quote beyond -450/+350, are dropped.
-- **Caveats** on anything assumed, such as a projected lineup or an unannounced
-  starter.
+A local, read-only website (`make dashboard`, then http://127.0.0.1:8787), or the
+**Hoyal Ball** Mac app (`envbot app install`). Its views include:
 
-It never recommends a bet, stakes, or connects to a betting account. The local
-dashboard (`make dashboard`) opens on the same slate, the win model's record and every
-market test.
-
-## How it is validated
-
-- **Walk-forward only.** Every model trains on dates strictly before the ones it
-  predicts. Nothing in the codebase uses a shuffled split or random K-fold.
-- **Every feature takes `as_of`** and reads only data timestamped before it.
-  `tests/test_leakage.py` enforces this for every registered feature.
-- **Ladders against explicit baselines**, with the contested subset reported beside
-  the pooled score, as above.
-- **Placebos and controls.** Foul territory and playing surface cannot affect carry,
-  so a carry model that responds to either is picking up something else. Closed-roof
-  games are the control group.
-- **Reconciliation of the two pitch sources.** `envbot parse verify` runs 53 checks
-  per season, and all 53 pass on every season. The sharpest: on every pitch joined
-  across the two sources (714,483 in 2026 alone), MLB's call code and Baseball Savant's
-  description agree, with no cross-contamination.
-- **Pre-registration and sealed predictions.** Market tests are written down and
-  committed before the data is fetched. Pre-game predictions are hash-chained and
-  sealed before first pitch (`envbot sealed verify`), and the scorer has no filter
-  option.
-- **Negative results are reported.** An environmental rung that does not help stays in
-  the ladder as a finding.
+- **Look up stats:** search any team, season or player, with min/max filters on any
+  tracked statistic.
+- **Under conditions:** any statistic under any condition, each player against their
+  own baseline, plus the corrected outlier screen.
+- **Compare players:** two hitters over shared pitchers or opponents, and their form
+  over time.
+- **Pitch type & location:** a hitter or pitcher by pitch type, by zone, and by pitch
+  type and zone together, as a grid or as rings out from the heart of the plate.
+- **What to look at:** games flagged before they were played, and games that surprised
+  the model.
+- **Can I trust it?:** every model's validation, calibration and backtest.
+- **Reference:** every park, and every statistic and condition tracked.
 
 ## Running it
 
@@ -162,127 +196,49 @@ make install                                        # uv sync; Python 3.12
 make check                                          # ruff, mypy (strict on physics/), pytest
 envbot ingest backfill --first 2015 --last 2026     # every source, every season
 envbot parse all && envbot parse verify             # raw -> bronze -> silver, then reconcile
-envbot features build                               # silver -> gold feature store
+envbot features build                               # the feature store
 envbot profile build                                # pitch-type and location profiles
-envbot model train all                              # the four component ladders
-envbot odds train                                   # the win model, walk-forward
-envbot odds replicate                               # the market tests, 2015-2021
-envbot odds slate                                   # fair odds for upcoming games
+envbot model train all                              # the component models
 make dashboard                                      # http://127.0.0.1:8787
+
+envbot profile show Machado                         # a hitter by pitch type and location
+envbot profile show Skubal --role pitcher           # a pitcher, the same way
 ```
 
-A fresh clone has no data; `data/` is not committed. The test suite runs on committed
-fixtures. Tests that read the built store skip with a stated reason when it is absent.
+A fresh clone has no data, because `data/` is not committed. The test suite runs on
+committed fixtures.
 
 On a 16 GB Apple-silicon laptop, the full build took:
 
-- **Backfill:** 20-40 minutes per source per season at the providers' rate limits. Run
-  one source after another, that is about an hour per season.
-- **Rebuild:** parse 21 minutes, feature store 39 CPU-minutes, profiles 7 minutes,
-  component models about 2 hours.
-- **Win model:** 11 seconds.
-- **Disk and memory:** the raw archive is 4.9 GB, and peak memory was about 6 GB.
-
-Run long steps under `caffeinate -i`. An idle-sleeping Mac turned a 39-minute build
-into a 12-hour one.
-
-`envbot run daily` is the scheduled pipeline: ingest, parse, verify, then train and
-publish, with verification gating the expensive half. `envbot run install-schedule`
-prints a launchd job and installs nothing unless given `--write`.
+- **Backfill:** about an hour per season, at the providers' rate limits.
+- **Rebuild:** parsing 21 minutes, the feature store 39 CPU-minutes, profiles 7
+  minutes, the component models about 2 hours.
+- **Disk and memory:** a 4.9 GB raw archive, and about 6 GB of peak memory.
 
 ## Layout
 
 ```
 src/mlb_env_bot/
   physics/    L0  air density, ball flight, wind, sun: pure, mypy --strict
-  models/     L1  calibrated component probabilities, and the win model
+  models/     L1  calibrated component models: home run, called strike, contact, field out
   sim/        L2  Monte Carlo game simulator composing L1
-  anomaly/    L3  pre-game condition flags, post-game residual attribution
-  betting/        fair odds, the market beside them, the closing-line tests
-  sealed/         hash-chained predictions sealed before first pitch
-  backtest/       drives L1 and L2 forward through a season
-  ingest/ parse/ features/ storage.py   the medallion pipeline (raw, bronze, silver, gold)
-  automation/ dashboard/ narrative/ cli.py
-reference/        the stadium table: hand-curated, committed, with provenance
-docs/             the market tests, the statistic catalog, two features in depth, history
+  anomaly/    L3  pre-game condition flags, post-game residuals
+  features/       the statistic catalog, player splits, the outlier screen, pitch profiles
+  dashboard/      the local website
+  ingest/ parse/ storage.py   the pipeline: raw, bronze, silver, gold
+  backtest/ betting/ sealed/ automation/ narrative/ cli.py
+reference/        the stadium table: hand-curated, committed, with sources
+docs/             how it works, the statistic catalog, features in depth, history
 ```
-
-A layer may import downward and never upward; `tests/test_architecture.py` enforces
-this. Environmental effects enter through the L1 models, never as a game-level
-multiplier.
-
-## Coverage and known gaps
-
-- **Observed weather** covers 96.7-100% of games each season. **Forecast weather**
-  covers 0% for 2015-2017 and 97-99.9% from 2018. Seasons 2015-2017 train the
-  batted-ball models and cannot back a pre-game test.
-- **Missing values are left null rather than invented.** Every gap below carries a
-  `todo_verify` entry in [reference/stadiums.csv](reference/stadiums.csv):
-  - Turner Field (Atlanta, 2015-16, 161 games): MLB publishes no coordinates.
-  - Sahlen Field (Toronto's 2020-21 home, 49 games): MLB publishes no bearing or
-    elevation, so weather was fetched but carry cannot be computed.
-  - London Stadium and Bristol: MLB's coordinates point at Trafalgar Square and southern
-    Georgia, so they were withheld.
-  - Monterrey and Fort Bragg: no coordinates.
-  - Most one-off neutral sites: no bearing.
-- **Closing lines** are joined to MLB games by date, teams and final score. Every
-  season joined with under 0.3% of games disagreeing on score. Those games were
-  excluded and counted; they are suspended or rain-shortened games the archive scored
-  differently.
-
-## Limitations a reviewer should know
-
-1. **The simulator has hand-set constants.** These are not fitted:
-   - +0.012 called-strike probability for the home pitcher;
-   - the times-through-order contact and home-run bumps;
-   - a starter leash of about 84 pitches;
-   - a closer entering from the ninth when leading by 0-3;
-   - a tie still unresolved after six extra innings scored to the home side.
-
-   They shape run totals, not the carry comparison, which holds them fixed.
-2. **ABS-era effects are untestable so far.** 2026 is the only season with the
-   challenge system, and walk-forward validation never trains on it. The era and
-   challenge rungs of the called-strike ladder therefore score exactly zero. That is a
-   gap in the evidence, not a finding.
-3. **Field out deploys its baseline rung, not the best one.** Defence alignment adds
-   +0.0047 log loss, but the simulator scores historical batted balls under another
-   game's base-out state and alignment, so the alignment feature would be wrong there.
-   This is a fixed choice, not a measured one.
-4. **The flight engine's absolute distances run long.** Re-flying 600 home runs gives a
-   mean error of +16 ft and a median absolute error of 21 ft, mostly unpublished
-   backspin. Only the carry index, which is a ratio, is reported. Sweeping the
-   unmeasured drag assumption moves it by at most 0.3 points.
-5. **The extra-innings challenge rule is inferred from data.** "A club with none gets
-   one each extra inning" fits all 10,557 challenges of 2026. So does "both clubs get
-   one more each extra inning", and the season cannot separate them.
-6. **The win model is small by design.** It has six inputs, leak-tested and refit
-   fortnightly. Its lineup terms carry almost nothing: per standard deviation, +0.013
-   for on-base and -0.015 for slugging, against +0.185 for run differential. Lineup
-   quality tracks runs across clubs, but within a club a better-rated lineup did not
-   score more. The mechanism is not established.
-7. **The backtest knows who played.** It uses the batters and pitchers who appeared
-   in each game and rates them only on earlier games. What it measures is the value of
-   the forecast air given the lineup, not a pre-game forecast of the lineup.
-8. **The sealed log holds one slate.** Fifteen predictions from 16 September 2026, of
-   which 11 were sealed before first pitch; the other four are marked late and
-   excluded. Eleven games are far too few to read anything into.
-9. **The daily run is not incremental.** Bronze tables are written whole, so a daily
-   run reparses every season from raw: about 80 CPU-minutes.
-10. **The model manifests record `git_dirty: true`.** At training time the working tree
-    differed from the recorded commit only in documentation.
 
 ## Where to look
 
-- [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): what the system can do and how each part
-  works, in plain language. Start here if you are new to it.
-- [CLAUDE.md](CLAUDE.md): the design rules, every data-source quirk found, and the
-  current state.
-- [docs/MARKET_TEST_2021.md](docs/MARKET_TEST_2021.md): the pre-registered market tests,
-  with full results.
-- [docs/STATISTICS.md](docs/STATISTICS.md): every tracked statistic and condition,
-  with its stated prior and null policy. Generated from `features/catalog.py`.
-- [docs/PHASE20_DIRECTIONAL_CARRY.md](docs/PHASE20_DIRECTIONAL_CARRY.md) and
-  [docs/PITCH_PROFILE.md](docs/PITCH_PROFILE.md): two features in depth.
-- [docs/HISTORY.md](docs/HISTORY.md): how the project got here, phase by phase. Its
-  figures come from the 2026 season alone; this README supersedes them.
-- [reference/README.md](reference/README.md): provenance of the stadium table.
+- [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): what the system can and can't do, in
+  plain language. Start here.
+- [docs/STATISTICS.md](docs/STATISTICS.md): every tracked statistic and condition.
+- [docs/PITCH_PROFILE.md](docs/PITCH_PROFILE.md): pitch type and location in depth.
+- [docs/PHASE20_DIRECTIONAL_CARRY.md](docs/PHASE20_DIRECTIONAL_CARRY.md): how wind meets
+  each batted ball's direction.
+- [CLAUDE.md](CLAUDE.md): the design rules, and every data-source quirk found along the
+  way.
+- [reference/README.md](reference/README.md): where every stadium value came from.
